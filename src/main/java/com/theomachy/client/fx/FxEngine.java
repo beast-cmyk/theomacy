@@ -114,13 +114,24 @@ public final class FxEngine {
             case ORB -> new Things.Orb(m, l);
             case DOME -> new Things.Dome(m, l);
             case GHOST -> new Things.Ghost(m, l);
-            case SEAL -> new Wonders.Seal(m, l);
+            case SEAL -> m.x() == 5 ? new Marvels.Eclipse(m, l) : new Wonders.Seal(m, l);
             case VOID -> new Wonders.Hole(m, l);
             case NIGHT -> new Wonders.Night(m, l);
             case TORNADO -> new Wonders.Tornado(m, l);
             case SERPENT -> new Wonders.Serpent(m, l);
             case CHARIOT -> new Wonders.Chariot(m, l);
             case STARS -> new Wonders.Seven(m, l);
+            case FLOWER -> new Marvels.Flower(m, l);
+            case LANCE -> new Marvels.Lance(m, l);
+            case RAINBOW -> new Marvels.Rainbow(m, l);
+            case FLOOD -> new Marvels.Flood(m, l);
+            case NOVA -> new Marvels.Nova(m, l);
+            case SNOW -> new Marvels.Snow(m, l);
+            case WINGS -> new Marvels.Wings(m, l);
+            case SCALES -> new Marvels.Scales(m, l);
+            case FORTUNE -> new Marvels.Fortune(m, l);
+            case HERD -> new Marvels.Herd(m, l);
+            case BUBBLE -> new Marvels.Bubble(m, l);
             default -> new Things.Spray(m, l);
         };
     }

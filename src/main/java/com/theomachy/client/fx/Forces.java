@@ -601,7 +601,8 @@ final class Forces {
             Vec3 eye = e.getEyePosition(pt), d = e.getViewVector(pt), s = new Vec3(-d.z, 0, d.x).normalize();
             Vec3 stop = this.level.clip(new net.minecraft.world.level.ClipContext(eye, eye.add(d.scale(this.b.x)), net.minecraft.world.level.ClipContext.Block.COLLIDER, net.minecraft.world.level.ClipContext.Fluid.NONE, e)).getLocation();
             boolean own = e == Minecraft.getInstance().player && Minecraft.getInstance().options.getCameraType().isFirstPerson();
-            return new Vec3[] { eye.add(d.scale(own ? 0.9 : 0.8)).add(0, own ? -0.32 : -0.28, 0).add(s.scale(own ? 0.05 : 0)), stop };
+            double k = com.theomachy.client.Giants.size(e, pt);
+            return new Vec3[] { eye.add(d.scale((own ? 0.9 : 0.8) * k)).add(0, (own ? -0.32 : -0.28) * k, 0).add(s.scale(own ? 0.05 : 0)), stop };
         }
 
         @Override

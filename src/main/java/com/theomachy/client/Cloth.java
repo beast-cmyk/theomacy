@@ -61,6 +61,22 @@ final class Cloth {
         cut(God.TARTARUS, null, new Cut(19, 1.35f, 0x4A1216, WOOL, 0, 0xFF7A5A));
         cut(God.HELIOS, null, new Cut(18, 1.3f, 0xF08A20, WOOL, 1, W));
         cut(God.AEOLUS, new Cut(9.6f, 1.9f, 0xEAF6FA, LINEN, 1, W), new Cut(18, 1.4f, 0x9CCCDC, LINEN, 1, W));
+        cut(God.PERSEPHONE, new Cut(11.8f, 1.8f, 0x6A2A50, LINEN, 2, 0xFFC0D8), new Cut(19, 1.4f, 0x34182C, WOOL, 2, 0xFFC0D8));
+        cut(God.EROS, new Cut(6.6f, 1.5f, 0xFFF0EA, LINEN, 1, W), null);
+        cut(God.NIKE, new Cut(11.4f, 1.9f, 0xFFF8E6, LINEN, 1, W), null);
+        cut(God.NEMESIS, new Cut(11.6f, 1.4f, 0xC4CCDA, LINEN, 0, 0x7A8CB0), new Cut(18, 1.3f, 0x3A465E, WOOL, 0, 0xDCE6F4));
+        cut(God.ERIS, new Cut(10.8f, 1.8f, 0x4A1A34, WOOL, 1, W), new Cut(17, 1.4f, 0x2A1220, WOOL, 1, W));
+        cut(God.HYPNOS, new Cut(11.8f, 1.7f, 0x8A7CC0, LINEN, 0, 0xF0E8FF), new Cut(20, 1.6f, 0x4E4284, WOOL, 0, 0xE0D4FF));
+        cut(God.PAN, null, new Cut(11, 1.1f, 0x5E7A34, WOOL, 2, W));
+        cut(God.SELENE, new Cut(11.8f, 1.7f, 0xE8EEFA, LINEN, 0, 0xA8C0E8), new Cut(20, 1.5f, 0x8CA4D4, LINEN, 0, W));
+        cut(God.BOREAS, new Cut(10.2f, 1.3f, 0xD8ECF6, WOOL, 0, 0x7AB8DC), new Cut(20, 1.5f, 0x4A88B0, WOOL, 0, W));
+        cut(God.IRIS, new Cut(11.2f, 1.9f, 0xFFF6FC, LINEN, 1, W), new Cut(18, 1.6f, 0xC87AE0, LINEN, 0, 0x7AE0F0));
+        cut(God.TYCHE, new Cut(11.8f, 1.7f, 0xF6F2DC, LINEN, 1, W), new Cut(18, 1.4f, 0x2E8A50, WOOL, 1, W));
+        cut(God.KRONOS, new Cut(11.4f, 1.3f, 0xB89A5A, WOOL, 1, W), new Cut(20, 1.4f, 0x5A4418, WOOL, 1, W));
+        cut(God.ATLAS, new Cut(7.6f, 1.2f, 0x8A98AE, WOOL, 1, W), null);
+        cut(God.PROMETHEUS, new Cut(8.4f, 1.3f, 0xC87848, WOOL, 2, W), null);
+        cut(God.HYPERION, null, new Cut(20, 1.5f, 0xFFF4CC, LINEN, 1, W));
+        cut(God.OCEANUS, new Cut(11.4f, 1.5f, 0x2A7A90, WOOL, 0, 0xB8F4F0), new Cut(20, 1.5f, 0x145468, WOOL, 0, 0x9AF0E4));
     }
 
     private static final int SN = 22, SR = 6, CN = 7, CR = 9;

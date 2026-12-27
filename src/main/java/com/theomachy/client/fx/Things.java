@@ -32,8 +32,9 @@ import java.util.List;
 final class Things {
     static final ResourceLocation TEXTURE = new ResourceLocation(Theomachy.ID, "textures/entity/things.png"), BARK = new ResourceLocation(Theomachy.ID, "textures/entity/bark.png");
     // by number: see Moves
-    private static final String[] NAMES = { "thunderbolt", "trident", "bident", "spear", "hammer", "sword", "arrow", "hand", "eye", "scythe", "shield", "boulder", "moon", "thyrsus", "feather", "gate", "hourglass", "reaper", "sunspear" };
-    private static final int THUNDERBOLT = 0, EYE = 8, SHIELD = 10, BOULDER = 11, MOON = 12, FEATHER = 14, HAND = 7, GATE = 15, HOURGLASS = 16;
+    private static final String[] NAMES = { "thunderbolt", "trident", "bident", "spear", "hammer", "sword", "arrow", "hand", "eye", "scythe", "shield", "boulder", "moon", "thyrsus", "feather", "gate", "hourglass", "reaper", "sunspear",
+            "pomegranate", "apple", "heart", "trophy", "greatwheel", "icicle", "crescent", "coin", "die", "globe", "harpe", "foot", "fist", "torch" };
+    private static final int THUNDERBOLT = 0, EYE = 8, SHIELD = 10, BOULDER = 11, MOON = 12, FEATHER = 14, HAND = 7, GATE = 15, HOURGLASS = 16, APPLE = 20, HEART = 21, WHEEL = 23, CRESCENT = 25, COIN = 26, DIE = 27, GLOBE = 28, FOOT = 30, FIST = 31;
 
     private static Quaternionf turn(Vec3 up) {
         return new Quaternionf().rotationTo(new Vector3f(0, 1, 0), new Vector3f((float) up.x, (float) up.y, (float) up.z));
@@ -71,6 +72,25 @@ final class Things {
             this.way = this.how == 3 ? this.b.normalize() : this.how == 2 || this.how == 5 ? new Vec3(0, 1, 0) : d.lengthSqr() < 1.0E-6 ? new Vec3(0, -1, 0) : d.normalize();
         }
 
+        /** Things with nothing magic about them but their size: they don't glow, and leave no light behind them. */
+        private boolean plain() {
+            return this.what == BOULDER || this.what == FOOT || this.what == FIST || this.what == WHEEL || this.what == DIE || this.what == GLOBE;
+        }
+
+        /** How far the middle of it is off the ground when it rolls. */
+        private double half() {
+            return this.size * (this.what == DIE ? 0.5 : this.what == WHEEL ? 0.98 : 1);
+        }
+
+        private double rolled = Double.NaN, was;
+
+        private Vec3 rolling(float pt) {
+            float t = Math.min(1, (this.age + pt) / this.go), k = this.what == DIE ? ease(t) : t;
+            Vec3 p = this.a.lerp(this.b, k);
+            double hop = this.what == DIE ? Math.abs(Math.sin(k * Math.PI * 5)) * (1 - k) * this.size * 1.2 : 0;
+            return new Vec3(p.x, (Double.isNaN(this.rolled) ? this.a.y : Mth.lerp(pt, this.was, this.rolled)) + half() + hop, p.z);
+        }
+
         private boolean tower() {
             return this.how == 3 && this.size > 12;
         }
@@ -85,7 +105,7 @@ final class Things {
             return switch (this.how) {
                 case 1 -> {
                     // it falls faster and faster, but the moon comes down slowly
-                    float f = this.what == MOON ? t * t * (3 - 2 * t) : t * t * t * 0.7f + t * 0.3f;
+                    float f = this.what == MOON || this.what == GLOBE ? t * t * (3 - 2 * t) : t * t * t * 0.7f + t * 0.3f;
                     yield this.a.lerp(this.b, f);
                 }
                 case 2 -> this.a.add(this.b.scale(ease(Math.min(1, (this.age + pt) / 16f)) - 1));
@@ -99,6 +119,7 @@ final class Things {
                     Vec3 p = e != null ? e.getPosition(pt).add(0, e.getBbHeight() * (own ? 0.16 : 0.55), 0).add(Vec3.directionFromRotation(0, e.getViewYRot(pt)).scale(own ? 1.9 : 1.5)) : this.a;
                     yield p.add(0, this.what == EYE ? Math.sin((this.age + pt) * 0.08) * 0.35 : 0, 0);
                 }
+                case 6 -> rolling(pt);
                 default -> this.what == BOULDER ? this.a.lerp(this.b, t).add(0, Math.sin(t * Math.PI) * this.a.distanceTo(this.b) * 0.16, 0) : this.a.lerp(this.b, t);
             };
         }
@@ -110,11 +131,27 @@ final class Things {
 
         @Override
         void tick() {
+            if (this.how == 6) {
+                Vec3 q = this.a.lerp(this.b, this.what == DIE ? ease(Math.min(1, (this.age + 1f) / this.go)) : Math.min(1, (this.age + 1f) / this.go));
+                double y = top(q.x, (Double.isNaN(this.rolled) ? this.a.y : this.rolled) + 2, q.z);
+                this.was = Double.isNaN(this.rolled) ? this.a.y : this.rolled;
+                this.rolled = Double.isNaN(y) ? this.was - 0.25 : this.was + Mth.clamp(y - this.was, -0.5, 0.7);
+                if (this.age < this.go) {
+                    int c = dust(q.x, this.rolled, q.z);
+                    for (int i = 0; i < 4 + this.size; i++) {
+                        Vec3 d = dir().scale(this.size * 0.5);
+                        Bit b = new Bit(Bit.Look.SMOKE, q.x + d.x, this.rolled + 0.3, q.z + d.z, 30).go(d.x * 0.04, 0.06, d.z * 0.04).big(0.5 + this.size * 0.2, 0.05).paint(c, 0.5).turn(this.r.nextDouble() * 6, 0.03);
+                        b.dim = lit(q.x, this.rolled + 1, q.z);
+                        add(b);
+                        add(Bit.cell(Bit.CRUMB, q.x + d.x, this.rolled + 0.3, q.z + d.z, 26, c).go(d.x * 0.1, 0.2 + this.r.nextDouble() * 0.2, d.z * 0.1));
+                    }
+                }
+            }
             Vec3 p = pos(0);
             this.lit = LevelRenderer.getLightColor(this.level, BlockPos.containing(p.x, p.y + 0.5, p.z));
             boolean moving = this.age < this.go && (this.how == 0 || this.how == 1 || this.how == 4);
             if (moving && this.what != MOON) {
-                boolean rock = this.what == BOULDER;
+                boolean rock = plain();
                 int n = (int) Math.min(9, 2 + this.size);
                 for (int i = 0; i < n; i++) {
                     Vec3 q = p.add(dir().scale(this.size * 0.35)), v = this.way.scale(-0.12);
@@ -137,16 +174,20 @@ final class Things {
         @Override
         void solid(PoseStack poses, MultiBufferSource to, Vec3 cam, float pt) {
             Vec3 p = pos(pt);
-            float t = this.age + pt, a = gone(pt), s = this.size * Math.min(1, 0.3f + t * 0.25f);
+            boolean link = this.what == CRESCENT && this.how == 4;
+            // one throw of many, so it doesn't grow or fade
+            float t = this.age + pt, a = link ? 1 : gone(pt), s = this.size * (link ? 1 : Math.min(1, 0.3f + t * 0.25f));
             poses.pushPose();
             poses.translate(p.x - cam.x, p.y - cam.y, p.z - cam.z);
             // most of it glows a little of itself, so it can be seen at night
-            int light = this.what == BOULDER || this.what == HAND || this.what == GATE ? Math.max(this.lit, LightTexture.pack(6, 0)) : LightTexture.FULL_BRIGHT;
+            int light = plain() || this.what == HAND || this.what == GATE ? Math.max(this.lit, LightTexture.pack(6, 0)) : LightTexture.FULL_BRIGHT;
             float r = 1, g = 1, b = 1;
             switch (this.how) {
                 case 0 -> poses.mulPose(turn(this.way));
                 case 1 -> {
-                    if (this.what != MOON) {
+                    if (this.what == APPLE || this.what == HEART || this.what == GLOBE) {
+                        poses.mulPose(Axis.YP.rotation(t * 0.02f + this.m.seed() % 7));
+                    } else if (this.what != MOON) {
                         poses.mulPose(turn(this.way));
                     } else {
                         poses.mulPose(Axis.YP.rotation(t * 0.01f));
@@ -167,7 +208,11 @@ final class Things {
                     poses.last().normal().mul(new org.joml.Matrix3f((float) e.x, (float) e.y, (float) e.z, (float) d.x, (float) d.y, (float) d.z, (float) n.x, (float) n.y, (float) n.z));
                 }
                 case 4 -> {
-                    if (this.what == BOULDER) {
+                    if (this.what == CRESCENT) {
+                        // flat, like a thing skimmed over water: many short throws make one curve, so it turns by the clock on the wall
+                        poses.mulPose(Axis.YP.rotation((float) ((this.level.getGameTime() % 1000 + pt) * 0.9)));
+                        poses.mulPose(Axis.XP.rotation(Mth.HALF_PI));
+                    } else if (this.what == BOULDER) {
                         poses.mulPose(Axis.XP.rotation(t * 0.22f));
                         poses.mulPose(Axis.YP.rotation(t * 0.17f));
                     } else {
@@ -185,6 +230,22 @@ final class Things {
                         poses.mulPose(Axis.YP.rotation((float) Math.atan2(cam.x - p.x, cam.z - p.z)));
                     }
                 }
+                case 6 -> {
+                    double far = this.a.multiply(1, 0, 1).distanceTo(this.b.multiply(1, 0, 1)), k = Math.min(1, t / this.go), left = far * (1 - (this.what == DIE ? ease((float) k) : k));
+                    poses.mulPose(Axis.YP.rotation((float) Math.atan2(this.b.x - this.a.x, this.b.z - this.a.z)));
+                    poses.mulPose(Axis.XP.rotation((float) (-left / half())));
+                    if (this.what == DIE) {
+                        // whichever side was asked for ends on top
+                        switch (this.m.c1()) {
+                            case 1 -> poses.mulPose(Axis.XP.rotation(0));
+                            case 2 -> poses.mulPose(Axis.XP.rotation(-Mth.HALF_PI));
+                            case 3 -> poses.mulPose(Axis.ZP.rotation(Mth.HALF_PI));
+                            case 4 -> poses.mulPose(Axis.ZP.rotation(-Mth.HALF_PI));
+                            case 5 -> poses.mulPose(Axis.XP.rotation(Mth.HALF_PI));
+                            default -> poses.mulPose(Axis.XP.rotation(Mth.PI));
+                        }
+                    }
+                }
                 default -> {
                     poses.mulPose(Axis.YP.rotation(this.m.seed() % 7));
                     if (this.what == HOURGLASS) {
@@ -193,10 +254,19 @@ final class Things {
                     }
                 }
             }
+            if (this.what == HEART && this.how == 5) {
+                // it beats
+                float q = (t % 30) / 30;
+                s *= 1 + 0.16f * (float) (Math.exp(-q * 14) + 0.6 * Math.exp(-Math.abs(q - 0.22f) * 20));
+            }
             poses.scale(s, s, s);
             if (this.what == FEATHER) {
                 poses.popPose();
                 return;
+            }
+            if (this.what == HEART || this.what == APPLE || this.what == COIN) {
+                // it shines with a light of its own
+                burning(NAMES[this.what], poses, to, 0.34f * a, 0.30f * a, 0.28f * a);
             }
             mesh(NAMES[this.what], poses, to, light, r, g, b, this.how == 3 ? Mth.clamp((this.life - t) / 5f, 0, 1) : a);
             poses.popPose();
@@ -219,7 +289,10 @@ final class Things {
                 g.glow(p.x, p.y, p.z, s * 0.8f, c, a * 0.7f);
                 return;
             }
-            if (this.what == BOULDER) {
+            if (plain()) {
+                if (this.what == GLOBE) {
+                    g.glow(p.x, p.y, p.z, s * 1.8f, c, a * 0.3f);
+                }
                 if (c == 0xFF8A2A) {
                     g.glow(p.x, p.y, p.z, s * 2.6f, 0xFF7A2A, a * 0.8f);
                 }
@@ -231,7 +304,7 @@ final class Things {
                 g.shine(Pen.Tex.RAYS, p.x, p.y, p.z, s * 4, t * 0.004f, Pen.argb(c, a * 0.22f));
                 return;
             }
-            float all = this.how == 3 ? a * 0.5f : a;
+            float all = this.how == 3 ? a * 0.5f : this.what == APPLE || this.what == HEART || this.what == COIN ? a * 0.6f : a;
             if (this.how == 0 || this.how == 1) {
                 boolean fly = this.age < this.go;
                 Vec3 tail = p.subtract(this.way.scale(s * (fly ? 7 : 2.4) * Math.min(1, t / 4)));

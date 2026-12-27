@@ -92,6 +92,15 @@ public final class Events {
         }
     }
 
+    /** A Titan at their proper size takes up room to match. Each player's own game does the same: see Giants. */
+    @SubscribeEvent
+    public static void body(net.minecraftforge.event.entity.EntityEvent.Size e) {
+        if (e.getEntity() instanceof ServerPlayer p && Divine.giant(p.getUUID())) {
+            e.setNewSize(e.getNewSize().scale(Divine.TITAN));
+            e.setNewEyeHeight(e.getNewEyeHeight() * Divine.TITAN);
+        }
+    }
+
     /** Anyone who was stopped in time when the world was closed goes on now. */
     @SubscribeEvent
     public static void loaded(net.minecraftforge.event.entity.EntityJoinLevelEvent e) {
@@ -121,7 +130,35 @@ public final class Events {
                 if (e.getSource().getEntity() instanceof LivingEntity by && by != p && by.distanceTo(p) < 8) {
                     by.hurt(p.damageSources().thorns(p), e.getAmount() * 0.6f);
                 }
-            } else if (d.god() == God.POSEIDON && e.getSource().is(DamageTypeTags.IS_DROWNING) || d.god() == God.ZEUS && e.getSource().is(DamageTypeTags.IS_LIGHTNING)) {
+            } else if (d.god() != null && d.bear > 0) {
+                // he bears it, and remembers
+                d.borne += e.getAmount();
+                e.setCanceled(true);
+                if (p.tickCount % 5 == 0) {
+                    p.level().playSound(null, p.blockPosition(), SoundEvents.ANVIL_LAND, SoundSource.PLAYERS, 0.8f, 0.6f);
+                }
+            } else if (d.god() != null && d.mirror > 0) {
+                e.setCanceled(true);
+                if (e.getSource().getEntity() instanceof LivingEntity by && by != p) {
+                    Vec3 a = p.position().add(0, 1.2, 0), b = by.position().add(0, by.getBbHeight() * 0.6, 0);
+                    Fx.BEAM.at(p.serverLevel(), a, b, 0.4, 9, 0xDCE6F4, 0x5A6A8A, 0);
+                    Fx.BLAST.at(p.serverLevel(), b, Vec3.ZERO, 2, 18, 0, 0, 9);
+                    p.level().playSound(null, by.blockPosition(), SoundEvents.GLASS_BREAK, SoundSource.PLAYERS, 1.6f, 1.3f);
+                    by.invulnerableTime = 0;
+                    by.hurt(p.damageSources().indirectMagic(p, p), Math.max(8, e.getAmount() * 2.5f));
+                }
+            } else if (d.god() != null && d.foresight > 0) {
+                // he knew it was coming
+                e.setCanceled(true);
+                if (p.tickCount % 3 == 0) {
+                    Fx.GHOST.at(p.serverLevel(), p.position(), Vec3.ZERO, 1, 18, 0xFFC27A, 0, p.getId());
+                    p.level().playSound(null, p.blockPosition(), SoundEvents.PLAYER_ATTACK_NODAMAGE, SoundSource.PLAYERS, 1, 1.4f);
+                }
+            } else if (d.god() != null && d.luck > 0 && p.getRandom().nextInt(3) == 0) {
+                e.setCanceled(true);
+                Fx.SPRAY.at(p.serverLevel(), p.position().add(0, 1.4, 0), new Vec3(0, 0.2, 0), 0.4, 34, 0xFFE27A, 14, 13);
+                p.level().playSound(null, p.blockPosition(), SoundEvents.NOTE_BLOCK_BELL.value(), SoundSource.PLAYERS, 1, 1.6f);
+            } else if ((d.god() == God.POSEIDON || d.god() == God.OCEANUS) && e.getSource().is(DamageTypeTags.IS_DROWNING) || d.god() == God.BOREAS && e.getSource().is(DamageTypeTags.IS_FREEZING) || d.god() == God.ZEUS && e.getSource().is(DamageTypeTags.IS_LIGHTNING)) {
                 e.setCanceled(true);
             }
         }

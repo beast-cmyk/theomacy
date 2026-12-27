@@ -60,7 +60,7 @@ public enum Fx {
     DOME,
     /** where someone was a moment ago: entity x */
     GHOST,
-    /** a great figure drawn in light about a, facing along b or lying flat: size radius, x 0 a clock that stops 1 a witch's circle 2 the stars 3 a clock running wild 4 a clock running backwards */
+    /** a great figure drawn in light about a, facing along b or lying flat: size radius, x 0 a clock that stops 1 a witch's circle 2 the stars 3 a clock running wild 4 a clock running backwards 5 the moon in front of the sun */
     SEAL,
     /** a hole in the world at a: size radius */
     VOID,
@@ -73,7 +73,29 @@ public enum Fx {
     /** the chariot of the sun, with entity x in it, or going from a to b: size scale */
     CHARIOT,
     /** seven stars over entity x */
-    STARS;
+    STARS,
+    /** a giant flower that opens at a and shuts at tick x (0: it stays open): size how big */
+    FLOWER,
+    /** a ray out of the sky at a, that begins at b and goes where entity x looks: size how wide */
+    LANCE,
+    /** a rainbow from a to b: size how wide the band is, x how high it goes in tenths */
+    RAINBOW,
+    /** the water rises over a, b.y deep, and goes down again: size radius, x 1 for a sea of mist */
+    FLOOD,
+    /** a star bursts at a: size how far, x the tick it goes at */
+    NOVA,
+    /** a blizzard round a, or going about with entity x, blowing along b: size radius */
+    SNOW,
+    /** a pair of great wings at a, facing along b, that beat every x ticks: size how wide */
+    WINGS,
+    /** a pair of scales hung from a, that come down on one side by tick x: size how big */
+    SCALES,
+    /** a wheel of fortune at a, facing along b, that stops on x at tick 80: size how big */
+    FORTUNE,
+    /** x stags running from a along b: size how big */
+    HERD,
+    /** a ball of water round entity x: size radius */
+    BUBBLE;
 
     public static final Fx[] ALL = values();
     /** Where the seven stars stand, from whoever they are over. */
@@ -83,6 +105,15 @@ public enum Fx {
     public static Vec3 roam(Vec3 a, Vec3 b, double t, double life) {
         double k = t / life, w = Math.min(1, t / 20) * 5;
         return a.add(b.x * k + Math.sin(t * 0.061 + a.x) * w, 0, b.z * k + Math.cos(t * 0.047 + a.z * 1.3) * w);
+    }
+
+    /** How fast a ray out of the sky goes after a look. */
+    public static final double CHASE = 0.85;
+
+    /** Where a ray out of the sky goes next, if it's here and they're looking there. */
+    public static Vec3 chase(Vec3 at, Vec3 to) {
+        Vec3 d = to.subtract(at);
+        return d.length() <= CHASE ? to : at.add(d.normalize().scale(CHASE));
     }
 
     public void at(ServerLevel level, Vec3 a, Vec3 b, double size, int life, int c1, int c2, int x) {

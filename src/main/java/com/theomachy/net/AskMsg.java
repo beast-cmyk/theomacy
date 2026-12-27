@@ -9,9 +9,9 @@ import net.minecraftforge.network.NetworkEvent;
 
 import java.util.function.Supplier;
 
-/** A player asks for something: 0 to be a god (or -1, mortal), 1 to use a power, 2 what kind of world this is, 3 to go somewhere. */
+/** A player asks for something: 0 to be a god (or -1, mortal), 1 to use a power, 2 what kind of world this is, 3 to go somewhere, 4 to be as big as a Titan or no longer. */
 public record AskMsg(int what, int value) {
-    public static final int GOD = 0, POWER = 1, WORLD = 2, TRAVEL = 3;
+    public static final int GOD = 0, POWER = 1, WORLD = 2, TRAVEL = 3, GROW = 4;
 
     public AskMsg(FriendlyByteBuf b) {
         this(b.readByte(), b.readByte());
@@ -33,6 +33,7 @@ public record AskMsg(int what, int value) {
                 case POWER -> Divine.of(p).use(this.value);
                 case WORLD -> Myth.choose(p, this.value);
                 case TRAVEL -> Myth.travel(p, this.value);
+                case GROW -> Divine.of(p).grow();
                 default -> {
                 }
             }

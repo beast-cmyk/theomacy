@@ -39,7 +39,7 @@ import java.util.UUID;
 /** Someone called up to fight for a god, for a while: the dead, the ranks of Athens, the wolves of the moon, a man made of bronze. */
 public class Ally extends PathfinderMob implements GeoEntity {
     public enum Kind {
-        SHADE(0.7f, 1.9f, 34, 8, 0.36, 2.4, 22, 9), HOPLITE(0.7f, 1.95f, 60, 12, 0.30, 3.2, 24, 10), WOLF(0.9f, 1.0f, 40, 9, 0.38, 2.0, 18, 7), TALOS(2.1f, 5.2f, 420, 30, 0.28, 4.6, 30, 14);
+        SHADE(0.7f, 1.9f, 34, 8, 0.36, 2.4, 22, 9), HOPLITE(0.7f, 1.95f, 60, 12, 0.30, 3.2, 24, 10), WOLF(0.9f, 1.0f, 40, 9, 0.38, 2.0, 18, 7), TALOS(2.1f, 5.2f, 420, 30, 0.28, 4.6, 30, 14), CLAY(0.7f, 1.95f, 80, 14, 0.29, 3.2, 24, 10);
 
         public final float wide, high;
         final double health, harm, speed, reach;
@@ -66,7 +66,7 @@ public class Ally extends PathfinderMob implements GeoEntity {
         }
     }
 
-    public static final Kind SHADE = Kind.SHADE, HOPLITE = Kind.HOPLITE, WOLF = Kind.WOLF, TALOS = Kind.TALOS;
+    public static final Kind SHADE = Kind.SHADE, HOPLITE = Kind.HOPLITE, WOLF = Kind.WOLF, TALOS = Kind.TALOS, CLAY = Kind.CLAY;
     private static final RawAnimation IDLE = RawAnimation.begin().thenLoop("idle"), WALK = RawAnimation.begin().thenLoop("walk"), RUN = RawAnimation.begin().thenLoop("run"), HIT = RawAnimation.begin().thenPlay("swing");
     // those a goddess has turned: whose they are now, and until when
     private static final Map<UUID, Charm> CHARMED = new HashMap<>();
@@ -266,7 +266,7 @@ public class Ally extends PathfinderMob implements GeoEntity {
     public void tick() {
         super.tick();
         if (!this.level().isClientSide && --this.life <= 0 && this.isAlive()) {
-            Harm.fx(this, Fx.SPRAY, this.position().add(0, this.getBbHeight() * 0.5, 0), new Vec3(0, 0.4, 0), 0.25, 40, light(), 26, this.kind == Kind.SHADE ? 12 : this.kind == Kind.TALOS ? 1 : 13);
+            Harm.fx(this, Fx.SPRAY, this.position().add(0, this.getBbHeight() * 0.5, 0), new Vec3(0, 0.4, 0), 0.25, 40, light(), 26, this.kind == Kind.SHADE ? 12 : this.kind == Kind.TALOS ? 1 : this.kind == Kind.CLAY ? 14 : 13);
             this.discard();
         }
     }
@@ -277,6 +277,7 @@ public class Ally extends PathfinderMob implements GeoEntity {
             case HOPLITE -> 0xF4D98A;
             case WOLF -> 0xDCEBFF;
             case TALOS -> 0xFF8A2A;
+            case CLAY -> 0xFFB06A;
         };
     }
 

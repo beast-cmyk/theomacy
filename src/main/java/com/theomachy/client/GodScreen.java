@@ -17,7 +17,7 @@ import java.util.List;
 
 /** Where you choose who to be. Every god can be looked at, in their own robes, before you become them. */
 public class GodScreen extends Screen {
-    private static final int CELL = 22, ACROSS = 8, DOWN = 3, WIDE = CELL * ACROSS, ROW = 20;
+    private static final int CELL = 18, ACROSS = 10, DOWN = 4, WIDE = CELL * ACROSS, ROW = 19;
     private God look;
     private Button become;
     private int left, top, side;
@@ -69,7 +69,7 @@ public class GodScreen extends Screen {
 
     /** Where the list of powers begins. */
     private int powers() {
-        return this.top + 14 + DOWN * CELL + 29;
+        return this.top + 14 + DOWN * CELL + 28;
     }
 
     private int power(double mx, double my) {
@@ -84,7 +84,7 @@ public class GodScreen extends Screen {
             if (this.look != God.ALL[c]) {
                 this.look = God.ALL[c];
                 this.shown = 0;
-                this.minecraft.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1.0f + c * 0.04f));
+                this.minecraft.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 0.9f + c * 0.025f));
             }
             return true;
         }
@@ -110,7 +110,7 @@ public class GodScreen extends Screen {
             int x = this.left + i % ACROSS * CELL, y = this.top + 14 + i / ACROSS * CELL;
             boolean on = q == this.look, hot = i == over;
             Hud.plate(g, x, y, CELL - 2, CELL - 2, 0xFF000000 | (on ? q.light : q == now ? 0xFFD66A : hot ? 0xB0A890 : 0x4A443A), on ? 0xF0000000 | (q.main & 0xfefefe) >> 1 : 0xE0181420);
-            Hud.icon(g, i, 0, x + 2, y + 2, CELL - 6, on ? 0xFFFFFF : q.light, on || hot ? 1 : 0.8f);
+            Hud.icon(g, i, 0, x + 1, y + 1, CELL - 4, on ? 0xFFFFFF : q.light, on || hot ? 1 : 0.8f);
         }
         // the name, and what they're god of
         int y = this.top + 14 + DOWN * CELL + 1;
@@ -131,7 +131,7 @@ public class GodScreen extends Screen {
         for (int i = 0; i < 5; i++) {
             int yy = py + i * ROW;
             Hud.plate(g, this.left, yy, WIDE - 2, ROW - 1, i == 4 ? 0xFF8A6A2A : i == hot ? 0xFF000000 | this.look.main : 0xFF3A3630, i == 4 ? 0xE0302412 : 0xE0181420);
-            Hud.icon(g, this.look.ordinal(), i + 1, this.left + 3, yy + 1, 17, this.look.light, 1);
+            Hud.icon(g, this.look.ordinal(), i + 1, this.left + 3, yy + 1, 16, this.look.light, 1);
             g.drawString(this.font, this.look.power(i), this.left + 24, yy + 2, i == 4 ? 0xFFFFD66A : 0xFFFFFFFF, true);
             Component k = Keys.POWERS[i].getTranslatedKeyMessage();
             g.drawString(this.font, k, this.left + WIDE - 7 - this.font.width(k), yy + 2, 0xFFA8A090, true);

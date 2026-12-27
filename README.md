@@ -1,9 +1,12 @@
 # Theomachy: War of the Gods
 
-A mod for Minecraft Java 1.20.1 with Forge. Be any of twenty-four Greek gods, in your own skin and their robes.
+A mod for Minecraft Java 1.20.1 with Forge. Be any of forty Greek gods, in your own skin and their robes.
 
-The Olympians and their kin: Zeus, Hades, Poseidon and the rest. New in 1.1.0, the older gods: Nyx, Chronos, Hecate, Thanatos,
-Typhon, Gaia, Ouranos, Tartarus, Helios and Aeolus.
+- **The Olympians and their kin:** Zeus, Poseidon, Hades, Hera, Demeter, Athena, Apollo, Artemis, Ares, Aphrodite, Hephaestus,
+  Hermes, Dionysus and Hestia
+- **The older gods:** Nyx, Chronos, Hecate, Thanatos, Typhon, Gaia, Ouranos, Tartarus, Helios and Aeolus
+- **New in 1.2.0:** Persephone, Eros, Nike, Nemesis, Eris, Hypnos, Pan, Selene, Boreas, Iris and Tyche
+- **The Titans, also new:** Kronos, Atlas, Prometheus, Hyperion and Oceanus. They can grow to Titan size.
 
 ## What you need
 
@@ -24,6 +27,7 @@ monsters, Titans, temples, Olympus and the Underworld. You can change that later
 | G | God menu: change god, go to Olympus or the Underworld, change the kind of world |
 | R, Z, V, B | Your god's first four powers |
 | N | The ultimate |
+| H | Titan size, and back again (Kronos, Atlas, Prometheus, Hyperion and Oceanus only) |
 | Jump twice | Fly, or stop flying |
 
 All keys can be changed in Options > Controls > Theomachy.
@@ -32,7 +36,11 @@ A few powers do more than one thing:
 
 - Hecate's crossroads: crouch as you cast to mark a place, cast normally to go back to it
 - Helios' chariot: crouch to get off
-- Chronos' Turn It Back: puts back what the gods' powers have broken around you
+- Chronos' Turn It Back: puts back what the gods' powers have broken within 72 blocks of you
+- Hypnos: whoever is asleep is hurt three times as much
+- Kronos: Cough It Up throws out whoever you swallowed with Swallow Whole
+- Selene's Phases: new moon, half moon and full moon, one after another each time you cast it
+- Selene's Moonbeam and Eclipse, Prometheus' Gift of Fire and Pan's pipes: they go where you look
 
 Powers use ichor, the gold bar, which fills up again by itself. Faith makes you stronger: you get it from killing monsters
 and Titans and from the people at your temples.

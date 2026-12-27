@@ -618,6 +618,141 @@ public final class Ruin {
         }
     }
 
+    /** A field of poppies. */
+    public static void poppies(ServerLevel level, Vec3 at, double radius, double how) {
+        each(level, at, radius, 5, (q, d) -> {
+            if (level.getBlockState(q).is(Blocks.GRASS_BLOCK) && level.getBlockState(q.above()).isAir() && level.random.nextDouble() < how * (1.3 - d)) {
+                put(level, q.above(), Blocks.POPPY.defaultBlockState(), 2);
+            }
+        });
+    }
+
+    /** A tree, all at once, through whatever was in the way. */
+    public static void tree(ServerLevel level, Vec3 at, int high) {
+        if (!allowed(level)) {
+            return;
+        }
+        RandomSource r = level.random;
+        BlockPos foot = BlockPos.containing(at);
+        boolean dark = r.nextInt(3) == 0;
+        BlockState log = (dark ? Blocks.DARK_OAK_LOG : Blocks.OAK_LOG).defaultBlockState(), leaf = (dark ? Blocks.DARK_OAK_LEAVES : Blocks.OAK_LEAVES).defaultBlockState().setValue(net.minecraft.world.level.block.LeavesBlock.PERSISTENT, true);
+        int thick = high > 15 ? 1 : 0;
+        double lx = r.nextGaussian() * 0.12, lz = r.nextGaussian() * 0.12;
+        for (int y = -2; y <= high; y++) {
+            for (int x = 0; x <= thick; x++) {
+                for (int z = 0; z <= thick; z++) {
+                    grow(level, foot.offset(x + (int) Math.round(lx * y), y, z + (int) Math.round(lz * y)), log, true);
+                }
+            }
+        }
+        // a few boughs, and a crown on each
+        int boughs = 3 + high / 5;
+        for (int i = 0; i <= boughs; i++) {
+            double a = i * 2.4 + r.nextDouble(), y = i == boughs ? high : high * (0.6 + 0.36 * i / boughs), out = i == boughs ? 0 : 2 + r.nextDouble() * high * 0.24, w = 1.6 + high * 0.055 + r.nextDouble() * 0.8;
+            double bx = foot.getX() + lx * y, bz = foot.getZ() + lz * y;
+            for (double t = 0; t < out; t += 0.7) {
+                grow(level, BlockPos.containing(bx + Math.cos(a) * t + 0.5, foot.getY() + y + t * 0.4, bz + Math.sin(a) * t + 0.5), log, true);
+            }
+            Vec3 c = new Vec3(bx + Math.cos(a) * out + 0.5, foot.getY() + y + out * 0.4 + 0.5, bz + Math.sin(a) * out + 0.5);
+            int n = Mth.ceil(w);
+            for (int x = -n; x <= n; x++) {
+                for (int k = -n; k <= n; k++) {
+                    for (int z = -n; z <= n; z++) {
+                        if (x * x + k * k * 1.7 + z * z < w * w * (0.55 + r.nextDouble() * 0.6)) {
+                            grow(level, BlockPos.containing(c.x + x, c.y + k, c.z + z), leaf, false);
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    private static void grow(ServerLevel level, BlockPos p, BlockState s, boolean through) {
+        job(level, p, q -> {
+            BlockState b = level.getBlockState(q);
+            if ((b.canBeReplaced() || through && (built(b) || b.is(BlockTags.LEAVES) || b.is(BlockTags.DIRT)) && gives(level, q, b, 6)) && !b.hasBlockEntity()) {
+                put(level, q, s, 2);
+            }
+        });
+    }
+
+    /** Shut someone in ice. Gives back where it was put. */
+    static java.util.List<BlockPos> encase(ServerLevel level, net.minecraft.world.phys.AABB b) {
+        java.util.List<BlockPos> l = new java.util.ArrayList<>();
+        if (!allowed(level)) {
+            return l;
+        }
+        for (BlockPos q : BlockPos.betweenClosed(Mth.floor(b.minX - 0.4), Mth.floor(b.minY), Mth.floor(b.minZ - 0.4), Mth.floor(b.maxX + 0.4), Mth.floor(b.maxY + 0.3), Mth.floor(b.maxZ + 0.4))) {
+            if (l.size() < 60 && level.getBlockState(q).canBeReplaced() && level.random.nextInt(9) > 0) {
+                put(level, q.immutable(), Blocks.ICE.defaultBlockState(), 3);
+                l.add(q.immutable());
+            }
+        }
+        return l;
+    }
+
+    /** A spire of ice, pointed at the top. */
+    public static void ice(ServerLevel level, Vec3 at, int high) {
+        if (!allowed(level)) {
+            return;
+        }
+        BlockPos foot = BlockPos.containing(at);
+        double lx = level.random.nextGaussian() * 0.16, lz = level.random.nextGaussian() * 0.16, wide = 0.9 + high * 0.13;
+        int n = Mth.ceil(wide);
+        for (int y = -1; y <= high; y++) {
+            double w = wide * (1 - (double) y / (high + 1));
+            for (int x = -n; x <= n; x++) {
+                for (int z = -n; z <= n; z++) {
+                    if (x * x + z * z <= w * w + 0.2) {
+                        int k = level.random.nextInt(5);
+                        grow(level, foot.offset(x + (int) Math.round(lx * y), y, z + (int) Math.round(lz * y)), (k == 0 ? Blocks.ICE : k == 1 ? Blocks.BLUE_ICE : Blocks.PACKED_ICE).defaultBlockState(), true);
+                    }
+                }
+            }
+        }
+    }
+
+    /** Snow piles up here. */
+    public static void drift(ServerLevel level, Vec3 at, double radius) {
+        each(level, at, radius, 3, (q, d) -> {
+            BlockState b = level.getBlockState(q), under = level.getBlockState(q.below());
+            if (b.canBeReplaced() && b.getFluidState().isEmpty() && under.isFaceSturdy(level, q.below(), Direction.UP)) {
+                put(level, q, level.random.nextInt(3) == 0 ? Blocks.SNOW_BLOCK.defaultBlockState() : Blocks.SNOW.defaultBlockState().setValue(SnowLayerBlock.LAYERS, 2 + level.random.nextInt(6)), 2);
+            }
+        });
+    }
+
+    /** Fires go out, and what grows drinks. */
+    public static void rain(ServerLevel level, Vec3 at, double radius) {
+        each(level, at, radius, radius * 0.7, (q, d) -> {
+            BlockState b = level.getBlockState(q);
+            if (b.is(BlockTags.FIRE)) {
+                gone(level, q);
+            } else if (b.getBlock() instanceof BonemealableBlock g && !b.is(Blocks.GRASS_BLOCK) && level.random.nextInt(4) == 0 && g.isValidBonemealTarget(level, q, b, false)) {
+                g.performBonemeal(level, level.random, q, b);
+            }
+        });
+    }
+
+    /** One of the pillars that hold up the sky. */
+    public static void pillar(ServerLevel level, Vec3 at, int high) {
+        if (!allowed(level)) {
+            return;
+        }
+        BlockPos foot = BlockPos.containing(at);
+        for (int y = -1; y <= high; y++) {
+            boolean end = y <= 0 || y == high;
+            for (int x = -1; x <= 1; x++) {
+                for (int z = -1; z <= 1; z++) {
+                    if (end || Math.abs(x) + Math.abs(z) < 2) {
+                        BlockState s = (end ? Blocks.CHISELED_STONE_BRICKS : x == 0 && z == 0 ? Blocks.STONE_BRICKS : level.random.nextInt(6) == 0 ? Blocks.CRACKED_STONE_BRICKS : Blocks.QUARTZ_PILLAR).defaultBlockState();
+                        grow(level, foot.offset(x, y, z), s, true);
+                    }
+                }
+            }
+        }
+    }
+
     public static int top(ServerLevel level, double x, double z) {
         return level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, Mth.floor(x), Mth.floor(z));
     }

@@ -620,7 +620,9 @@ final class Wonders {
 
         private void corner(VertexConsumer vc, Matrix4f m, float[] q, float u, float v, float r, float g, float b) {
             float k = q[6], d = 0.62f + 0.38f * Mth.clamp(q[4] * 0.6f + 0.6f, 0, 1);
-            float cr = Mth.lerp(k, r * 0.48f, 0.78f) * d, cg = Mth.lerp(k, g * 0.54f, 0.74f) * d, cb = Mth.lerp(k, b * 0.35f, 0.52f) * d;
+            // the ones that live in the sea keep more of their blue
+            boolean sea = b > r;
+            float cr = Mth.lerp(k, r * 0.48f, 0.78f) * d, cg = Mth.lerp(k, g * (sea ? 0.80f : 0.54f), 0.74f) * d, cb = Mth.lerp(k, b * (sea ? 0.95f : 0.35f), sea ? 0.80f : 0.52f) * d;
             vc.vertex(m.m00() * q[0] + m.m10() * q[1] + m.m20() * q[2] + m.m30(), m.m01() * q[0] + m.m11() * q[1] + m.m21() * q[2] + m.m31(), m.m02() * q[0] + m.m12() * q[1] + m.m22() * q[2] + m.m32(), cr, cg, cb, 1, u, v, OverlayTexture.NO_OVERLAY, this.light, q[3], q[4], q[5]);
         }
 

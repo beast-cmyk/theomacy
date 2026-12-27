@@ -29,7 +29,10 @@ public final class Divine {
     public static final float FULL = 100;
     private static final Map<UUID, Divine> ALL = new HashMap<>();
     private static final UUID MARK = UUID.fromString("5b0f0f5e-7d2a-4c55-9a21-3f6f2c0a7b11");
-    public static final int FLYING = 1, RAGE = 2, VEIL = 4, WARD = 8, HASTE = 16;
+    public static final int FLYING = 1, RAGE = 2, VEIL = 4, WARD = 8, HASTE = 16, GIANT = 32;
+    /** How many times bigger than a man a Titan is, at their proper size. */
+    public static final float TITAN = 4.5f;
+    private static final java.util.Set<UUID> GIANTS = new java.util.HashSet<>();
 
     public final ServerPlayer p;
     private God god;
@@ -37,7 +40,11 @@ public final class Divine {
     public int faith;
     public final int[] wait = new int[5];
     // ticks left of each state a power can leave them in
-    public int rage, veil, ward, haste, revive, busy, noFall;
+    public int rage, veil, ward, haste, revive, busy, noFall, mirror, bear, foresight, luck;
+    /** What Atlas has borne while he was bearing it. */
+    public float borne;
+    private boolean giant;
+    private double lastX, lastZ;
     private int flags = -1;
     private int spare;
 
@@ -47,6 +54,7 @@ public final class Divine {
         this.god = God.named(t.getString("god"));
         this.faith = t.getInt("faith");
         this.ichor = t.contains("ichor") ? t.getFloat("ichor") : FULL;
+        GIANTS.remove(p.getUUID());
     }
 
     static CompoundTag store(ServerPlayer p) {
@@ -79,6 +87,7 @@ public final class Divine {
 
     public static void forget(ServerPlayer p) {
         Divine d = ALL.remove(p.getUUID());
+        GIANTS.remove(p.getUUID());
         if (d != null) {
             d.save();
         }
@@ -86,6 +95,7 @@ public final class Divine {
 
     public static void clear() {
         ALL.clear();
+        GIANTS.clear();
     }
 
     public God god() {
@@ -94,7 +104,7 @@ public final class Divine {
 
     /** How hard their powers hit: more for every believer, up to double. */
     public double strength() {
-        return (1 + Math.min(1.0, this.faith / 400.0)) * (this.rage > 0 ? 1.4 : 1);
+        return (1 + Math.min(1.0, this.faith / 400.0)) * (this.rage > 0 ? 1.4 : 1) * (this.giant ? 1.35 : 1);
     }
 
     public void save() {
@@ -110,7 +120,10 @@ public final class Divine {
             return;
         }
         this.god = g;
-        this.rage = this.veil = this.ward = this.haste = this.busy = 0;
+        this.rage = this.veil = this.ward = this.haste = this.busy = this.mirror = this.bear = this.foresight = this.luck = 0;
+        if (this.giant) {
+            size(false);
+        }
         java.util.Arrays.fill(this.wait, 0);
         this.ichor = FULL;
         this.p.setInvisible(false);
@@ -125,7 +138,7 @@ public final class Divine {
             Fx.AURA.at(this.p.serverLevel(), at, Vec3.ZERO, 1.2, 70, g.light, g.main, this.p.getId());
             Fx.FLASH.at(this.p.serverLevel(), at, new Vec3(24, 0, 0), 0.5, 14, g.light, 0, 0);
             this.p.level().playSound(null, this.p.blockPosition(), Reg.ASCEND.get(), SoundSource.PLAYERS, 2.0f, 1.0f);
-            this.p.displayClientMessage(Component.translatable("theomachy.become", g.title()), true);
+            this.p.displayClientMessage(g.titan() ? Component.translatable("theomachy.become.titan", g.title(), Component.keybind("key.theomachy.grow")) : Component.translatable("theomachy.become", g.title()), true);
         } else {
             this.p.level().playSound(null, this.p.blockPosition(), SoundEvents.BEACON_DEACTIVATE, SoundSource.PLAYERS, 1.0f, 0.7f);
             this.p.displayClientMessage(Component.translatable("theomachy.mortal"), true);
@@ -147,11 +160,15 @@ public final class Divine {
     public void apply() {
         // somewhere else, or someone else: there's no going back to before that
         java.util.Arrays.fill(this.past, null);
-        boolean strong = this.god == God.ARES || this.god == God.HEPHAESTUS || this.god == God.ZEUS;
-        set(Attributes.MAX_HEALTH, strong ? 60 : 40, AttributeModifier.Operation.ADDITION);
-        set(Attributes.ATTACK_DAMAGE, strong ? 14 : 9, AttributeModifier.Operation.ADDITION);
+        boolean strong = this.god == God.ARES || this.god == God.HEPHAESTUS || this.god == God.ZEUS || this.god != null && this.god.titan(), big = this.giant;
+        set(Attributes.MAX_HEALTH, big ? 140 : strong ? 60 : 40, AttributeModifier.Operation.ADDITION);
+        set(Attributes.ATTACK_DAMAGE, big ? 34 : strong ? 14 : 9, AttributeModifier.Operation.ADDITION);
         set(Attributes.KNOCKBACK_RESISTANCE, 0.8, AttributeModifier.Operation.ADDITION);
-        set(Attributes.MOVEMENT_SPEED, this.god == God.HERMES ? 0.9 : 0.3, AttributeModifier.Operation.MULTIPLY_BASE);
+        set(Attributes.MOVEMENT_SPEED, big ? 1.5 : this.god == God.HERMES ? 0.9 : this.god == God.NIKE || this.god == God.PAN ? 0.6 : 0.3, AttributeModifier.Operation.MULTIPLY_BASE);
+        // from up there, hands have further to reach and feet step over walls
+        set(net.minecraftforge.common.ForgeMod.STEP_HEIGHT_ADDITION.get(), big ? 2.6 : 0, AttributeModifier.Operation.ADDITION);
+        set(net.minecraftforge.common.ForgeMod.BLOCK_REACH.get(), big ? 12 : 0, AttributeModifier.Operation.ADDITION);
+        set(net.minecraftforge.common.ForgeMod.ENTITY_REACH.get(), big ? 10 : 0, AttributeModifier.Operation.ADDITION);
         set(Attributes.ARMOR, 14, AttributeModifier.Operation.ADDITION);
         wings();
         if (this.p.getHealth() > this.p.getMaxHealth()) {
@@ -162,7 +179,7 @@ public final class Divine {
 
     private void wings() {
         boolean may = this.god != null || this.p.isCreative() || this.p.isSpectator();
-        float speed = this.god == null ? 0.05f : this.god == God.HERMES ? 0.13f : 0.085f;
+        float speed = this.god == null ? 0.05f : this.god == God.HERMES || this.giant ? 0.13f : this.god == God.NIKE || this.god == God.IRIS ? 0.105f : 0.085f;
         if (this.p.getAbilities().mayfly != may || this.p.getAbilities().getFlyingSpeed() != speed) {
             this.p.getAbilities().mayfly = may;
             this.p.getAbilities().setFlyingSpeed(speed);
@@ -202,6 +219,13 @@ public final class Divine {
         this.haste = Math.max(0, this.haste - 1);
         this.noFall = Math.max(0, this.noFall - 1);
         this.spare = Math.max(0, this.spare - 1);
+        this.mirror = Math.max(0, this.mirror - 1);
+        this.bear = Math.max(0, this.bear - 1);
+        this.foresight = Math.max(0, this.foresight - 1);
+        this.luck = Math.max(0, this.luck - 1);
+        if (this.giant) {
+            walk();
+        }
         if (this.veil > 0 && --this.veil == 0) {
             this.p.setInvisible(false);
         }
@@ -209,7 +233,7 @@ public final class Divine {
             this.ichor = Math.min(FULL, this.ichor + (float) (Conf.ICHOR.get() * (0.35 + Math.min(0.35, this.faith / 1200.0))));
             passive();
         }
-        int f = (this.p.getAbilities().flying && this.god != null ? FLYING : 0) | (this.rage > 0 ? RAGE : 0) | (this.veil > 0 ? VEIL : 0) | (this.ward > 0 ? WARD : 0) | (this.haste > 0 ? HASTE : 0);
+        int f = (this.p.getAbilities().flying && this.god != null ? FLYING : 0) | (this.rage > 0 ? RAGE : 0) | (this.veil > 0 ? VEIL : 0) | (this.ward > 0 ? WARD : 0) | (this.haste > 0 ? HASTE : 0) | (this.giant ? GIANT : 0);
         if (f != this.flags) {
             this.flags = f;
             Net.around(this.p, message());
@@ -250,26 +274,117 @@ public final class Divine {
             this.p.getFoodData().eat(1, 0.5f);
         }
         switch (this.god) {
-            case POSEIDON -> {
+            case POSEIDON, OCEANUS -> {
                 this.p.addEffect(new MobEffectInstance(MobEffects.CONDUIT_POWER, 60, 0, true, false, false));
                 this.p.addEffect(new MobEffectInstance(MobEffects.DOLPHINS_GRACE, 60, 0, true, false, false));
                 if (this.p.isInWater()) {
                     this.p.heal(2);
                 }
             }
-            case HADES, HEPHAESTUS, HESTIA, APOLLO, ARES, TYPHON, TARTARUS, HELIOS -> this.p.addEffect(new MobEffectInstance(MobEffects.FIRE_RESISTANCE, 60, 0, true, false, false));
-            case ARTEMIS, NYX, HECATE, THANATOS, OURANOS -> this.p.addEffect(new MobEffectInstance(MobEffects.NIGHT_VISION, 320, 0, true, false, false));
+            case HADES, HEPHAESTUS, HESTIA, APOLLO, ARES, TYPHON, TARTARUS, HELIOS, PROMETHEUS, HYPERION -> this.p.addEffect(new MobEffectInstance(MobEffects.FIRE_RESISTANCE, 60, 0, true, false, false));
+            case ARTEMIS, NYX, HECATE, THANATOS, OURANOS, HYPNOS, SELENE, PERSEPHONE, NEMESIS, ERIS -> this.p.addEffect(new MobEffectInstance(MobEffects.NIGHT_VISION, 320, 0, true, false, false));
             case GAIA -> {
                 if (this.p.onGround()) {
                     this.p.heal(1.5f);
                 }
             }
-            case AEOLUS -> this.p.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SPEED, 60, 1, true, false, false));
+            case TYCHE -> this.p.addEffect(new MobEffectInstance(MobEffects.LUCK, 60, 1, true, false, false));
+            case PAN -> this.p.addEffect(new MobEffectInstance(MobEffects.JUMP, 60, 1, true, false, false));
+            case EROS, IRIS -> this.p.addEffect(new MobEffectInstance(MobEffects.REGENERATION, 60, 0, true, false, false));
+            case BOREAS -> this.p.setTicksFrozen(0);
+            case AEOLUS, NIKE -> this.p.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SPEED, 60, 1, true, false, false));
             default -> {
             }
         }
         if (this.god == God.TARTARUS || this.god == God.HADES || this.god == God.HESTIA) {
             this.p.addEffect(new MobEffectInstance(MobEffects.NIGHT_VISION, 320, 0, true, false, false));
+        }
+    }
+
+    // --- a Titan's size ------------------------------------------------------------------------------------------------------
+
+    /** Asked for by anyone, even while a player is still being made, so it mustn't make anything itself. */
+    public static boolean giant(UUID who) {
+        return GIANTS.contains(who);
+    }
+
+    /** How many times bigger than a man they are. */
+    static double big(ServerPlayer p) {
+        return giant(p.getUUID()) ? TITAN : 1;
+    }
+
+    private void size(boolean to) {
+        this.giant = to;
+        if (to) {
+            GIANTS.add(this.p.getUUID());
+        } else {
+            GIANTS.remove(this.p.getUUID());
+        }
+        this.p.refreshDimensions();
+    }
+
+    /** As tall as a house, or back to the size of a man. */
+    public void grow() {
+        if (this.god == null || !this.god.titan() || this.busy > 0 || this.spare > 0 || !this.p.isAlive() || this.p.isSpectator()) {
+            return;
+        }
+        this.spare = 24;
+        net.minecraft.server.level.ServerLevel level = this.p.serverLevel();
+        Vec3 at = this.p.position();
+        if (!this.giant) {
+            // whatever is in the way of that much shoulder has to go
+            Ruin.smash(level, at.add(0, 5.2, 0), 4.8, 6, new Vec3(0, 0.6, 0), false);
+            double w = 0.3 * TITAN;
+            if (!level.noCollision(this.p, new net.minecraft.world.phys.AABB(at.x - w, at.y + 0.6, at.z - w, at.x + w, at.y + 1.8 * TITAN, at.z + w))) {
+                this.p.displayClientMessage(Component.translatable("theomachy.noroom"), true);
+                return;
+            }
+        }
+        float had = this.p.getHealth() / this.p.getMaxHealth();
+        size(!this.giant);
+        apply();
+        this.p.setHealth(Math.max(1, had * this.p.getMaxHealth()));
+        Net.clip(this.p, this.giant ? "fury" : "bless");
+        Fx.SHOCK.at(level, at, this.giant ? 22 : 9, 28, this.god.light);
+        Fx.BLAST.at(level, at.add(0, 1, 0), Vec3.ZERO, this.giant ? 11 : 5, 40, 0, 0, 2);
+        Fx.PILLAR.at(level, at, new Vec3(0, 40, 0), 2.6, 34, this.god.light, this.god.main, 0);
+        Fx.SHAKE.at(level, at, new Vec3(60, 0, 0), this.giant ? 2.4 : 1, 30, 0, 0, 0);
+        if (this.giant) {
+            Fx.CRACK.at(level, at, Vec3.ZERO, 7, 140, this.god.light, 0, 0);
+            Fx.RIPPLE.at(level, at, Vec3.ZERO, 12, 26, 0, 0, 9);
+        }
+        level.playSound(null, this.p.blockPosition(), this.giant ? Reg.ROAR.get() : Reg.QUAKE.get(), SoundSource.PLAYERS, 6, this.giant ? 0.6f : 1.4f);
+        level.playSound(null, this.p.blockPosition(), Reg.BOOM.get(), SoundSource.PLAYERS, 5, 0.8f);
+    }
+
+    /** Where someone that size walks, the ground knows about it, and so does anyone under their feet. */
+    private void walk() {
+        Vec3 at = this.p.position(), go = new Vec3(at.x - this.lastX, 0, at.z - this.lastZ);
+        this.lastX = at.x;
+        this.lastZ = at.z;
+        double fast = go.length();
+        if (fast < 0.04 || fast > 8) {
+            return;
+        }
+        net.minecraft.server.level.ServerLevel level = this.p.serverLevel();
+        Vec3 way = go.normalize();
+        if (this.p.tickCount % 2 == 0) {
+            // straight through trees and houses
+            for (int i = 0; i < 2; i++) {
+                Ruin.smash(level, at.add(way.scale(1.4)).add(0, 3.6 + i * 3.2, 0), 2.7, 3, way, false);
+            }
+        }
+        if (!this.p.onGround() || this.p.tickCount % 11 != 0) {
+            return;
+        }
+        Vec3 side = new Vec3(-way.z, 0, way.x), foot = at.add(side.scale(this.p.tickCount % 22 == 0 ? 0.9 : -0.9)).add(way.scale(1.2));
+        Fx.SHOCK.at(level, foot, 5.5, 14, 0xD8CCB8);
+        Fx.SHAKE.at(level, foot, new Vec3(34, 0, 0), 0.55, 8, 0, 0, 0);
+        level.playSound(null, foot.x, foot.y, foot.z, Reg.STEP.get(), SoundSource.PLAYERS, 3, 0.8f);
+        Cast c = new Cast(this.p, this.god);
+        for (LivingEntity e : c.foes(foot.add(0, 0.6, 0), 2.6)) {
+            c.hurt(e, 14);
+            c.shove(e, e.position().subtract(foot).multiply(1, 0, 1).normalize().scale(0.5).add(0, 0.2, 0));
         }
     }
 

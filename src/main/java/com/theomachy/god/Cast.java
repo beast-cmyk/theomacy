@@ -66,7 +66,8 @@ public final class Cast {
 
     /** About where the right hand is. */
     public Vec3 hand() {
-        return eye().add(look().scale(0.9)).add(side().scale(0.4)).add(0, -0.25, 0);
+        double k = Divine.big(this.p);
+        return eye().add(look().scale(0.9 * k)).add(side().scale(0.4 * k)).add(0, -0.25 * k, 0);
     }
 
     /** What they're looking at: a block, someone near the line, or a place in the air. */
@@ -162,6 +163,15 @@ public final class Cast {
         }
         e.invulnerableTime = 0;
         float n = (float) amount * this.might;
+        if (Moves.asleep(e)) {
+            // it's a bad way to be woken
+            n *= 3;
+            Moves.rouse(e);
+        }
+        if (Divine.of(this.p).luck > 0 && this.r.nextInt(4) == 0) {
+            n *= 3;
+            spray(e.position().add(0, e.getBbHeight() * 0.7, 0), new Vec3(0, 0.2, 0), 13, 14, 0.3, 30, 0xFFE27A);
+        }
         if (e.hurt(this.level.damageSources().indirectMagic(this.p, this.p), n) || e instanceof Player) {
             Divine.of(this.p).struck(this, e, n);
         }

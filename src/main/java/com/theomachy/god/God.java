@@ -13,7 +13,12 @@ public enum God {
     ARTEMIS(0x9DB8E8, 0xE8F2FF), ARES(0xC4281F, 0xFF8A3C), APHRODITE(0xF48FB4, 0xFFE0EC), HEPHAESTUS(0xE0662A, 0xFFC45A), HERMES(0xE8B45A, 0xBFF0FF), DIONYSUS(0x8E3FA8, 0xD9A8F0), HESTIA(0xF08A3A, 0xFFE09A),
     // the ones who were here before Olympus, or who never cared for it. New ones go at the end: worlds remember gods by number
     NYX(0x3E3486, 0xD0C4FF), CHRONOS(0x2F8A7C, 0x9FF0DC), HECATE(0x7A2FA0, 0x8CFF9A), THANATOS(0x4A5260, 0xC8E4F4), TYPHON(0x5E7A34, 0xFFA04A), GAIA(0x8A6A44, 0xC8E07A), OURANOS(0x3A5AC8, 0xDCE8FF),
-    TARTARUS(0x7A1A1E, 0xFF7A5A), HELIOS(0xFF9A1E, 0xFFE9A0), AEOLUS(0x6AA8B8, 0xE4F8FF);
+    TARTARUS(0x7A1A1E, 0xFF7A5A), HELIOS(0xFF9A1E, 0xFFE9A0), AEOLUS(0x6AA8B8, 0xE4F8FF),
+    // the younger ones
+    PERSEPHONE(0xA83A6A, 0xFFC0D8), EROS(0xE05A7A, 0xFFD9A0), NIKE(0xD8A83A, 0xFFF4C8), NEMESIS(0x5A6A8A, 0xDCE6F4), ERIS(0x8A2A5A, 0xFFD04A), HYPNOS(0x6A5AA0, 0xE0D4FF), PAN(0x5E7A3A, 0xD4E88A), SELENE(0x7A94C8, 0xF0F6FF),
+    BOREAS(0x5AA0C8, 0xE8FAFF), IRIS(0xB05AC8, 0xFFF0FA), TYCHE(0x3A9A5A, 0xFFE27A),
+    // and the Titans themselves
+    KRONOS(0xA8842A, 0xFFE08A), ATLAS(0x6A7486, 0xCFE0F4), PROMETHEUS(0xD0582A, 0xFFC27A), HYPERION(0xE8C24A, 0xFFFBE0), OCEANUS(0x1E7A94, 0x9AF0E4);
 
     public static final God[] ALL = values();
     public final int main, light;
@@ -21,6 +26,11 @@ public enum God {
     God(int main, int light) {
         this.main = main;
         this.light = light;
+    }
+
+    /** The ones who can stand as tall as a house. */
+    public boolean titan() {
+        return ordinal() >= KRONOS.ordinal();
     }
 
     public String id() {

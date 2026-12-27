@@ -22,6 +22,7 @@ import org.lwjgl.glfw.GLFW;
 public final class Keys {
     static final KeyMapping MENU = key("menu", GLFW.GLFW_KEY_G);
     static final KeyMapping[] POWERS = { key("power0", GLFW.GLFW_KEY_R), key("power1", GLFW.GLFW_KEY_Z), key("power2", GLFW.GLFW_KEY_V), key("power3", GLFW.GLFW_KEY_B), key("power4", GLFW.GLFW_KEY_N) };
+    static final KeyMapping GROW = key("grow", GLFW.GLFW_KEY_H);
     /** A power chosen in the menu, used as soon as the menu is shut. */
     static int next = -1;
     private static int hint;
@@ -32,6 +33,7 @@ public final class Keys {
 
     static void register(RegisterKeyMappingsEvent e) {
         e.register(MENU);
+        e.register(GROW);
         for (KeyMapping k : POWERS) {
             e.register(k);
         }
@@ -53,6 +55,12 @@ public final class Keys {
                 use(i);
             }
         }
+        while (GROW.consumeClick()) {
+            God g = ClientGods.god(mc.player);
+            if (g != null && g.titan()) {
+                ClientGods.ask(AskMsg.GROW, 0);
+            }
+        }
         if (next >= 0 && mc.screen == null) {
             use(next);
             next = -1;
@@ -71,6 +79,7 @@ public final class Keys {
                 PlayerClips.trails(p);
             }
             PlayerClips.step(p);
+            Giants.tick(p);
             God g = ClientGods.god(p);
             Cloth.tick(p, g == null ? null : Cloth.of(g));
         }
@@ -85,6 +94,7 @@ public final class Keys {
     @SubscribeEvent
     public static void out(ClientPlayerNetworkEvent.LoggingOut e) {
         ClientGods.clear();
+        Giants.clear();
         hint = 0;
         next = -1;
     }

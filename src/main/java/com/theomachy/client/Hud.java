@@ -27,7 +27,7 @@ final class Hud implements IGuiOverlay {
     /** One of the small pictures, in a colour: row is the god, column 0 their sign and then their powers. */
     static void icon(GuiGraphics g, int row, int col, int x, int y, int s, int rgb, float a) {
         g.setColor((rgb >> 16 & 255) / 255f, (rgb >> 8 & 255) / 255f, (rgb & 255) / 255f, a);
-        g.blit(ICONS, x, y, s, s, col * 64f, row * 64f, 64, 64, 512, 2048);
+        g.blit(ICONS, x, y, s, s, col * 64f, row * 64f, 64, 64, 512, 4096);
         g.setColor(1, 1, 1, 1);
     }
 
@@ -69,6 +69,14 @@ final class Hud implements IGuiOverlay {
             g.pose().translate(x0 + bw, y0 - 15, 0);
             g.pose().scale(0.75f, 0.75f, 1);
             g.drawString(font, c, -font.width(c), 0, 0xFFF0E0B0, true);
+            g.pose().popPose();
+        }
+        if (god.titan()) {
+            Component c = Component.translatable(ClientGods.is(mc.player, com.theomachy.god.Divine.GIANT) ? "theomachy.shrink" : "theomachy.grow", Keys.GROW.getTranslatedKeyMessage());
+            g.pose().pushPose();
+            g.pose().translate(x0, y0 - 15, 0);
+            g.pose().scale(0.75f, 0.75f, 1);
+            g.drawString(font, c, 0, 0, 0xFF000000 | god.light, true);
             g.pose().popPose();
         }
         for (int i = 0; i < 5; i++) {

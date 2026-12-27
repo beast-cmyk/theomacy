@@ -66,13 +66,29 @@ public final class Costume extends PlayerItemInHandLayer<AbstractClientPlayer, P
             case GAIA -> new Held("rootstaff", 0.92f, 0);
             case OURANOS -> new Held("starstaff", 0.92f, 0);
             case HELIOS -> new Held("sunspear", 0.86f, 0);
+            case PERSEPHONE -> new Held("flowerstaff", 0.92f, 0);
+            case NIKE -> new Held("palm", 0.9f, 0);
+            case NEMESIS -> new Held("sword", 0.7f, 1);
+            case HYPNOS -> new Held("poppywand", 0.85f, 1);
+            case PAN -> new Held("crook", 0.92f, 0);
+            case SELENE -> new Held("crescentblade", 0.8f, 1);
+            case BOREAS -> new Held("icestaff", 0.92f, 0);
+            case IRIS -> new Held("herald", 0.9f, 0);
+            case KRONOS -> new Held("sickle", 0.95f, 1);
+            case PROMETHEUS -> new Held("brand", 0.95f, 0);
+            case HYPERION -> new Held("lightspear", 0.9f, 0);
+            case OCEANUS -> new Held("seastaff", 0.95f, 0);
             default -> null;
         };
     }
 
     private static Held off(God g) {
         return switch (g) {
-            case APOLLO, ARTEMIS -> new Held("bow", 0.85f, 2);
+            case APOLLO, ARTEMIS, EROS -> new Held("bow", 0.85f, 2);
+            case NIKE -> new Held("shield", 0.7f, 3);
+            case NEMESIS -> new Held("balance", 0.9f, 4);
+            case ERIS -> new Held("discord", 0.9f, 4);
+            case TYCHE -> new Held("plenty", 0.95f, 4);
             case ATHENA, ARES -> new Held("shield", 0.82f, 3);
             case DIONYSUS -> new Held("cup", 0.95f, 4);
             case HECATE -> new Held("witchtorch", 0.75f, 1);
@@ -124,6 +140,9 @@ public final class Costume extends PlayerItemInHandLayer<AbstractClientPlayer, P
         if (clip.equals("lyre") && g == God.APOLLO) {
             b = new Held("lyre", 1.15f, 4);
         }
+        if (clip.equals("pipes")) {
+            b = new Held("pipes", 1.2f, 4);
+        }
         if (b != null && p.getItemInHand(InteractionHand.OFF_HAND).isEmpty()) {
             hold(b, right ? m.leftArm : m.rightArm, !right, right ? bends[3] : bends[2], act, poses, to, light);
         }
@@ -132,7 +151,7 @@ public final class Costume extends PlayerItemInHandLayer<AbstractClientPlayer, P
     /** Whether both hands are wanted for this. */
     private static boolean busy(String clip, Held h) {
         return switch (clip) {
-            case "clap", "beam", "beam_in", "lyre", "crush" -> true;
+            case "clap", "beam", "beam_in", "lyre", "pipes", "bear", "crush" -> true;
             case "pound" -> !h.name.equals("hammer");
             default -> false;
         };
