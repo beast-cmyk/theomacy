@@ -1,0 +1,11 @@
+{
+ "type": "theomachy:olympus",
+ "generator": {
+  "type": "theomachy:realm",
+  "biome_source": {
+   "type": "minecraft:fixed",
+   "biome": "theomachy:olympus"
+  },
+  "below": false
+ }
+}

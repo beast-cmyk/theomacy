@@ -1,0 +1,28 @@
+THEOMACHY: WAR OF THE GODS - CREDITS
+
+The code, the monsters, the costumes, the weapons, the temples, the effects and the sounds were made for this mod.
+These things made by other people are in it too, with thanks:
+
+Power icons
+  From https://game-icons.net, by Lorc, Delapouite and contributors.
+  Licence: Creative Commons Attribution 3.0 (CC BY 3.0), https://creativecommons.org/licenses/by/3.0/
+  Changed: cut to size, coloured and put together on one sheet.
+  Icons: all-seeing-eye, anvil, anvil-impact, arrow-cluster, barbed-spear, barn-owl, big-wave, bleeding-heart, bow-arrow, caduceus, campfire, candle-flame, chain-lightning, charging-bull, charm, cow, cowled, crossed-chains, crossed-swords, curling-vines, dagger-rose, dove, earth-crack, enrage, falling-star, fire-ring, fire-shrine, fireball, flaming-arrow, flaming-trident, flower-twirl, ghost, grapes, greek-temple, griffin-shield, heart-plus, horned-skull, house, imperial-crown, laurel-crown, lightning-arc, lightning-dome, lightning-storm, lightning-trio, lyre, magic-portal, metal-golem-head, moon, moon-orbit, night-sleep, owl, party-popper, paw-front, plant-roots, portal, quake-stomp, queen-crown, raise-zombie, rose, running-ninja, sands-of-time, scythe, smoking-volcano, snowflake-2, spartan-helmet, spears, sprint, sprout, sun, sunbeams, sundial, sunrise, sword-in-stone, sword-slice, swords-emblem, thor-hammer, thorny-vine, thrown-spear, thunder-struck, trident, two-feathers, vortex, wave-surfer, wheat, wine-glass, wingfoot, wolf-howl, wolf-trap, zeus-sword
+
+Movements
+  Some of the gods' and monsters' movements were made from motion capture and then changed a good deal.
+  The data used in this project was obtained from mocap.cs.cmu.edu.
+  The database was created with funding from NSF EIA-0196217.
+
+Bodies
+  The human-shaped monsters start from the MakeHuman base mesh, http://www.makehumancommunity.org
+  Licence: CC0 1.0 (public domain)
+
+Materials
+  From https://ambientcg.com, by Lennart Demes: Fabric030, Fabric061, Leather026, Wood066, Marble012, Rock035, Bark012.
+  Licence: CC0 1.0 (public domain)
+
+Needed to run, and not included
+  GeckoLib, by Gecko, Eliot, DerToaster, Tslat and others (MIT)
+  Player Animator, by KosmX (MIT)
+  bendy-lib, by KosmX (optional: with it, elbows and knees bend)

@@ -1,0 +1,93 @@
+plugins {
+    id 'eclipse'
+    id 'idea'
+    id 'net.minecraftforge.gradle' version '[6.0.24,6.2)'
+}
+
+version = mod_version
+group = 'com.theomachy'
+
+base {
+    archivesName = 'theomachy'
+}
+
+java.toolchain.languageVersion = JavaLanguageVersion.of(17)
+
+minecraft {
+    mappings channel: 'official', version: minecraft_version
+}
+
+repositories {
+    // GeckoLib and Player Animator come from their own pages on Modrinth. They are not put into the jar.
+    // (Not exclusiveContent: ForgeGradle also has to be able to serve its own remapped copies of them.)
+    maven {
+        name = 'Modrinth'
+        url = 'https://api.modrinth.com/maven'
+        content {
+            includeGroup 'maven.modrinth'
+        }
+    }
+}
+
+dependencies {
+    minecraft "net.minecraftforge:forge:${minecraft_version}-${forge_version}"
+    // GeckoLib 4.8.4 and Player Animator 1.0.2-rc1, both for Forge 1.20.1
+    implementation fg.deobf('maven.modrinth:geckolib:aC5KMoNg')
+    implementation fg.deobf('maven.modrinth:playeranimator:xe2EVE6q')
+}
+
+tasks.named('processResources', ProcessResources).configure {
+    inputs.property 'version', version
+    filesMatching('META-INF/mods.toml') {
+        expand 'version': version
+    }
+    // The textures are kept here as JPEG, which is several times smaller. The game only reads PNG, so they are turned into
+    // that on the way into the jar: name.jpg is the colours, name_alpha.jpg its transparency, name.link another file to copy.
+    exclude '**/*.jpg', '**/*.link'
+    inputs.files(fileTree('src/main/resources').include('**/*.jpg', '**/*.link'))
+    doLast {
+        def from = file('src/main/resources')
+        def into = destinationDir
+        def target = { File f, String ending ->
+            def out = new File(into, from.toPath().relativize(f.toPath()).toString().replaceAll(ending + '$', '.png'))
+            out.parentFile.mkdirs()
+            out
+        }
+        fileTree(from).include('**/*.jpg').exclude('**/*_alpha.jpg').each { File f ->
+            def img = javax.imageio.ImageIO.read(f)
+            def alpha = new File(f.path.replaceAll('\\.jpg$', '_alpha.jpg'))
+            int w = img.width, h = img.height
+            boolean clear = alpha.exists()
+            def out = new java.awt.image.BufferedImage(w, h, clear ? java.awt.image.BufferedImage.TYPE_INT_ARGB : java.awt.image.BufferedImage.TYPE_INT_RGB)
+            out.createGraphics().drawImage(img, 0, 0, null)
+            if (clear) {
+                def a = new java.awt.image.BufferedImage(w, h, java.awt.image.BufferedImage.TYPE_BYTE_GRAY)
+                def g = a.createGraphics()
+                g.setRenderingHint(java.awt.RenderingHints.KEY_INTERPOLATION, java.awt.RenderingHints.VALUE_INTERPOLATION_BILINEAR)
+                g.drawImage(javax.imageio.ImageIO.read(alpha), 0, 0, w, h, null)
+                out.alphaRaster.setSamples(0, 0, w, h, 0, a.raster.getSamples(0, 0, w, h, 0, (int[]) null))
+            }
+            javax.imageio.ImageIO.write(out, 'png', target(f, '\\.jpg'))
+        }
+        fileTree(from).include('**/*.link').each { File f ->
+            def named = new File(target(f, '\\.link').parentFile, f.text.trim() + '.png')
+            java.nio.file.Files.copy(named.toPath(), target(f, '\\.link').toPath(), java.nio.file.StandardCopyOption.REPLACE_EXISTING)
+        }
+    }
+}
+
+tasks.named('jar', Jar).configure {
+    manifest {
+        attributes([
+                'Specification-Title'     : 'theomachy',
+                'Specification-Version'   : '1',
+                'Implementation-Title'    : project.name,
+                'Implementation-Version'  : version
+        ])
+    }
+    finalizedBy 'reobfJar'
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+}

@@ -1,0 +1,46 @@
+modLoader="javafml"
+loaderVersion="[47,)"
+license="All rights reserved. Includes third-party work: see theomachy_credits.txt"
+
+[[mods]]
+modId="theomachy"
+version="${version}"
+displayName="Theomachy: War of the Gods"
+authors="beast-cmyk"
+credits="game-icons.net (Lorc, Delapouite and others), CMU Graphics Lab, MakeHuman, ambientCG. See theomachy_credits.txt"
+description='''
+Be any of the gods of Olympus, in your own skin and their robes. Zeus, Poseidon, Hades, Hera, Demeter, Athena, Apollo,
+Artemis, Ares, Aphrodite, Hephaestus, Hermes, Dionysus and Hestia, with five powers each, and nothing in the world safe
+from them. Change from one to another whenever you like.
+
+Keep the world as it is, or make it a world of myth, with monsters, Titans, temples, worshippers, Olympus and the
+Underworld.
+'''
+
+[[dependencies.theomachy]]
+    modId="forge"
+    mandatory=true
+    versionRange="[47,)"
+    ordering="AFTER"
+    side="BOTH"
+
+[[dependencies.theomachy]]
+    modId="minecraft"
+    mandatory=true
+    versionRange="[1.20.1,1.21)"
+    ordering="AFTER"
+    side="BOTH"
+
+[[dependencies.theomachy]]
+    modId="geckolib"
+    mandatory=true
+    versionRange="[4.4,5)"
+    ordering="AFTER"
+    side="BOTH"
+
+[[dependencies.theomachy]]
+    modId="playeranimator"
+    mandatory=true
+    versionRange="[1.0,)"
+    ordering="AFTER"
+    side="BOTH"

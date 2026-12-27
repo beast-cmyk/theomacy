@@ -1,0 +1,119 @@
+{
+ "ascend": {
+  "sounds": [
+   {
+    "name": "theomachy:ascend",
+    "attenuation_distance": 24,
+    "stream": false
+   }
+  ]
+ },
+ "thunder": {
+  "sounds": [
+   {
+    "name": "theomachy:thunder",
+    "attenuation_distance": 64,
+    "stream": false
+   }
+  ]
+ },
+ "boom": {
+  "sounds": [
+   {
+    "name": "theomachy:boom",
+    "attenuation_distance": 64,
+    "stream": false
+   }
+  ]
+ },
+ "wave": {
+  "sounds": [
+   {
+    "name": "theomachy:wave",
+    "attenuation_distance": 64,
+    "stream": false
+   }
+  ]
+ },
+ "quake": {
+  "sounds": [
+   {
+    "name": "theomachy:quake",
+    "attenuation_distance": 64,
+    "stream": false
+   }
+  ]
+ },
+ "gate": {
+  "sounds": [
+   {
+    "name": "theomachy:gate",
+    "attenuation_distance": 64,
+    "stream": false
+   }
+  ]
+ },
+ "chains": {
+  "sounds": [
+   {
+    "name": "theomachy:chains",
+    "attenuation_distance": 24,
+    "stream": false
+   }
+  ]
+ },
+ "choir": {
+  "sounds": [
+   {
+    "name": "theomachy:choir",
+    "attenuation_distance": 64,
+    "stream": false
+   }
+  ]
+ },
+ "lyre": {
+  "sounds": [
+   {
+    "name": "theomachy:lyre",
+    "attenuation_distance": 24,
+    "stream": false
+   }
+  ]
+ },
+ "horn": {
+  "sounds": [
+   {
+    "name": "theomachy:horn",
+    "attenuation_distance": 64,
+    "stream": false
+   }
+  ]
+ },
+ "heart": {
+  "sounds": [
+   {
+    "name": "theomachy:heart",
+    "attenuation_distance": 24,
+    "stream": false
+   }
+  ]
+ },
+ "roar": {
+  "sounds": [
+   {
+    "name": "theomachy:roar",
+    "attenuation_distance": 64,
+    "stream": false
+   }
+  ]
+ },
+ "step": {
+  "sounds": [
+   {
+    "name": "theomachy:step",
+    "attenuation_distance": 24,
+    "stream": false
+   }
+  ]
+ }
+}
