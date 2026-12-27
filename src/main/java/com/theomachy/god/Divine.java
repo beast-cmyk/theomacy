@@ -49,7 +49,7 @@ public final class Divine {
         this.ichor = t.contains("ichor") ? t.getFloat("ichor") : FULL;
     }
 
-    private static CompoundTag store(ServerPlayer p) {
+    static CompoundTag store(ServerPlayer p) {
         CompoundTag all = p.getPersistentData(), kept = all.getCompound(Player.PERSISTED_NBT_TAG);
         if (!all.contains(Player.PERSISTED_NBT_TAG)) {
             all.put(Player.PERSISTED_NBT_TAG, kept);
@@ -145,6 +145,8 @@ public final class Divine {
 
     /** What every god has over a mortal. */
     public void apply() {
+        // somewhere else, or someone else: there's no going back to before that
+        java.util.Arrays.fill(this.past, null);
         boolean strong = this.god == God.ARES || this.god == God.HEPHAESTUS || this.god == God.ZEUS;
         set(Attributes.MAX_HEALTH, strong ? 60 : 40, AttributeModifier.Operation.ADDITION);
         set(Attributes.ATTACK_DAMAGE, strong ? 14 : 9, AttributeModifier.Operation.ADDITION);
@@ -216,7 +218,30 @@ public final class Divine {
         }
     }
 
+    // where they were, and how well, for as long as time can be turned back
+    private final double[][] past = new double[128][];
+    private int now;
+
+    private void remember() {
+        this.now = (this.now + 1) % this.past.length;
+        this.past[this.now] = new double[] { this.p.getX(), this.p.getY(), this.p.getZ(), this.p.getHealth() };
+    }
+
+    /** Where they were this many ticks ago, or the furthest back that's known, or null. */
+    double[] past(int ticks) {
+        for (int i = Math.min(ticks, this.past.length - 1); i > 0; i--) {
+            double[] q = this.past[Math.floorMod(this.now - i, this.past.length)];
+            if (q != null) {
+                return q;
+            }
+        }
+        return null;
+    }
+
     private void passive() {
+        if (this.god == God.CHRONOS) {
+            remember();
+        }
         if (this.p.tickCount % 20 != 0) {
             return;
         }
@@ -232,12 +257,18 @@ public final class Divine {
                     this.p.heal(2);
                 }
             }
-            case HADES, HEPHAESTUS, HESTIA, APOLLO, ARES -> this.p.addEffect(new MobEffectInstance(MobEffects.FIRE_RESISTANCE, 60, 0, true, false, false));
-            case ARTEMIS -> this.p.addEffect(new MobEffectInstance(MobEffects.NIGHT_VISION, 320, 0, true, false, false));
+            case HADES, HEPHAESTUS, HESTIA, APOLLO, ARES, TYPHON, TARTARUS, HELIOS -> this.p.addEffect(new MobEffectInstance(MobEffects.FIRE_RESISTANCE, 60, 0, true, false, false));
+            case ARTEMIS, NYX, HECATE, THANATOS, OURANOS -> this.p.addEffect(new MobEffectInstance(MobEffects.NIGHT_VISION, 320, 0, true, false, false));
+            case GAIA -> {
+                if (this.p.onGround()) {
+                    this.p.heal(1.5f);
+                }
+            }
+            case AEOLUS -> this.p.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SPEED, 60, 1, true, false, false));
             default -> {
             }
         }
-        if (this.god == God.HADES || this.god == God.HESTIA) {
+        if (this.god == God.TARTARUS || this.god == God.HADES || this.god == God.HESTIA) {
             this.p.addEffect(new MobEffectInstance(MobEffects.NIGHT_VISION, 320, 0, true, false, false));
         }
     }

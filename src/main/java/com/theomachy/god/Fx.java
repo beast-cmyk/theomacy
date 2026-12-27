@@ -18,7 +18,7 @@ public enum Fx {
     RIPPLE,
     /** pieces of the block x thrown from a, along b: size speed, second colour how many */
     DEBRIS,
-    /** a burst at a: size, x 0 fire 1 soul fire 2 dust 3 steam 4 golden 5 wine 6 rose */
+    /** a burst at a: size, x 0 fire 1 soul fire 2 dust 3 steam 4 golden 5 wine 6 rose 7 shadow 8 witchfire 9 starlight */
     BLAST,
     /** a wall of water from a, along b for its length: size width, x height in tenths */
     WAVE,
@@ -59,9 +59,31 @@ public enum Fx {
     /** a dome over a, or going about with entity x: size radius */
     DOME,
     /** where someone was a moment ago: entity x */
-    GHOST;
+    GHOST,
+    /** a great figure drawn in light about a, facing along b or lying flat: size radius, x 0 a clock that stops 1 a witch's circle 2 the stars 3 a clock running wild 4 a clock running backwards */
+    SEAL,
+    /** a hole in the world at a: size radius */
+    VOID,
+    /** a dome of night over a, or going about with entity x, with stars in it: size radius */
+    NIGHT,
+    /** a tornado that wanders from a by b.x and b.z, b.y high, or is led by where entity x looks: size radius at the top */
+    TORNADO,
+    /** a giant snake out of the ground at a that strikes at b: size how thick, x the tick it strikes at */
+    SERPENT,
+    /** the chariot of the sun, with entity x in it, or going from a to b: size scale */
+    CHARIOT,
+    /** seven stars over entity x */
+    STARS;
 
     public static final Fx[] ALL = values();
+    /** Where the seven stars stand, from whoever they are over. */
+    public static final double[][] SEVEN = { { -3.1, 4.3, 0.4 }, { -2.1, 4.9, -0.3 }, { -1.1, 4.7, 0.2 }, { -0.1, 4.3, -0.2 }, { 0.3, 3.4, 0.3 }, { 1.7, 3.3, -0.3 }, { 2.0, 4.5, 0.2 } };
+
+    /** Where the foot of a tornado is after so many ticks of its life. The game that draws it and the one that decides what it hits both work it out this way. */
+    public static Vec3 roam(Vec3 a, Vec3 b, double t, double life) {
+        double k = t / life, w = Math.min(1, t / 20) * 5;
+        return a.add(b.x * k + Math.sin(t * 0.061 + a.x) * w, 0, b.z * k + Math.cos(t * 0.047 + a.z * 1.3) * w);
+    }
 
     public void at(ServerLevel level, Vec3 a, Vec3 b, double size, int life, int c1, int c2, int x) {
         Net.near(level, a, 190, new FxMsg(this, a, b, (float) size, life, c1, c2, x, level.random.nextInt()));

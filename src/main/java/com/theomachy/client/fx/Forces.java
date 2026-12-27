@@ -315,7 +315,7 @@ final class Forces {
 
     /** A burst: a white heart, a ball of fire or whatever it is, sparks, and what hangs in the air afterwards. */
     static final class Blast extends Live {
-        private static final int[] HOT = { 0xFFB060, 0x46F0C8, 0xD8CCB8, 0xF0F6FA, 0xFFE08A, 0xD05A9A, 0xFF9CC0 };
+        private static final int[] HOT = { 0xFFB060, 0x46F0C8, 0xD8CCB8, 0xF0F6FA, 0xFFE08A, 0xD05A9A, 0xFF9CC0, 0x9A7AFF, 0x6CFF7A, 0xBFD4FF };
 
         Blast(FxMsg m, ClientLevel l) {
             super(m, l);
@@ -323,9 +323,9 @@ final class Forces {
 
         @Override
         void start() {
-            int k = Mth.clamp(this.m.x(), 0, 6);
+            int k = Mth.clamp(this.m.x(), 0, 9);
             float s = this.size, lit = lit(this.a.x, this.a.y + 0.5, this.a.z);
-            boolean fire = k != 2 && k != 3;
+            boolean fire = k != 2 && k != 3, dark = k == 1 || k == 7 || k == 8;
             int n = (int) Math.min(46, 7 + s * 2.2);
             int earth = k == 2 ? dust(this.a.x, this.a.y, this.a.z) : 0;
             for (int i = 0; i < n; i++) {
@@ -340,9 +340,9 @@ final class Forces {
                     b.paint(0xFFFFFF, 0.95);
                 } else if (fire) {
                     // soul fire burns down to darkness; gold, wine and roses only fade
-                    b.paint(HOT[k], k == 1 ? 0.92 : 0.8);
-                    b.to = k == 1 ? Pen.dim(HOT[k], 0.35f) : Pen.mix(HOT[k], 0xFFFFFF, 0.55f);
-                    if (k != 1) {
+                    b.paint(HOT[k], dark ? 0.92 : 0.8);
+                    b.to = dark ? Pen.dim(HOT[k], 0.35f) : Pen.mix(HOT[k], 0xFFFFFF, 0.55f);
+                    if (!dark) {
                         b.fadeOut = 0.8f;
                         b.life = Math.max(8, (int) (b.life * 0.6));
                     }
@@ -356,7 +356,7 @@ final class Forces {
                 for (int i = 0; i < Math.min(80, 8 + s * 5); i++) {
                     Vec3 d = dir();
                     double v = rnd(0.15, 0.5) * (0.6 + s * 0.12);
-                    int cell = k == 6 ? i % 3 == 0 ? Bit.GLINT : Bit.PETAL : k == 5 ? i % 3 == 0 ? Bit.WINE : Bit.DROP : k == 1 ? i % 5 == 0 ? Bit.SOUL : Bit.SPARK : k == 4 ? i % 2 == 0 ? Bit.GLINT : Bit.SPARK : Bit.EMBER;
+                    int cell = k == 6 ? i % 3 == 0 ? Bit.GLINT : Bit.PETAL : k == 5 ? i % 3 == 0 ? Bit.WINE : Bit.DROP : k == 1 ? i % 5 == 0 ? Bit.SOUL : Bit.SPARK : k == 4 || k > 6 ? i % 2 == 0 ? Bit.GLINT : Bit.SPARK : Bit.EMBER;
                     Bit b = Bit.cell(cell, this.a.x, this.a.y, this.a.z, 18 + this.r.nextInt(34), cell == Bit.PETAL || cell == Bit.WINE || cell == Bit.EMBER ? 0xFFFFFF : HOT[k]).go(d.x * v, Math.abs(d.y) * v + 0.1, d.z * v).turn(this.r.nextDouble() * 6.28, gauss() * 0.2);
                     b.size *= 0.8f + s * 0.07f;
                     add(b);
@@ -364,7 +364,7 @@ final class Forces {
                 for (int i = 0; i < Math.min(16, s * 1.3); i++) {
                     Vec3 d = dir();
                     Bit b = new Bit(Bit.Look.SMOKE, this.a.x + d.x * s * 0.3, this.a.y + s * 0.2, this.a.z + d.z * s * 0.3, (int) (this.life * rnd(1.2, 2.2))).go(d.x * s * 0.012, 0.03 + s * 0.006, d.z * s * 0.012).air(-0.0012, 0.95).big(s * 0.24, s * 0.012)
-                            .turn(this.r.nextDouble() * 6.28, gauss() * 0.012).paint(k == 0 ? 0x4A4440 : k == 1 ? 0x2A4A48 : Pen.mix(HOT[k], 0xFFFFFF, 0.35f), k > 1 ? 0.24 : 0.4);
+                            .turn(this.r.nextDouble() * 6.28, gauss() * 0.012).paint(k == 0 ? 0x4A4440 : k == 1 ? 0x2A4A48 : k == 7 ? 0x1E1638 : k == 8 ? 0x203A28 : Pen.mix(HOT[k], 0xFFFFFF, 0.35f), k > 1 ? 0.24 : 0.4);
                     b.dim = Math.max(0.35f, lit);
                     b.fadeIn = 0.35f;
                     add(b);
@@ -382,7 +382,7 @@ final class Forces {
 
         @Override
         void draw(Pen g, float pt) {
-            int k = Mth.clamp(this.m.x(), 0, 6);
+            int k = Mth.clamp(this.m.x(), 0, 9);
             if (k == 2 || k == 3) {
                 return;
             }
@@ -755,6 +755,19 @@ final class Forces {
                 Pen.Tex tex = k == 0 ? Pen.Tex.LIGHT : Pen.Tex.BEAM;
                 float tv0 = k == 0 ? 0.5f : v0, tv1 = k == 0 ? 0.5f : v1;
                 double y0 = this.a.y, y1 = this.a.y + up * 0.45, y2 = this.a.y + up;
+                if (this.size > 4) {
+                    // a wide one has no straight edge along the ground: it comes up out of the glow round its foot
+                    double foot = Math.min(up * 0.3, wd * 0.8);
+                    float tvf = tv0 + (tv1 - tv0) * (float) (foot / up);
+                    for (int q = 0; q < 3; q++) {
+                        double f0 = q / 3.0, f1 = (q + 1) / 3.0, w0 = wd * (0.35 + 0.65 * Math.sqrt(f0)), w1 = wd * (0.35 + 0.65 * Math.sqrt(f1));
+                        float t0 = tv0 + (tvf - tv0) * (float) f0, t1 = tv0 + (tvf - tv0) * (float) f1;
+                        int c0 = Pen.argb(col, al * (float) (f0 * f0)), c1 = Pen.argb(col, al * (float) (f1 * f1));
+                        g.quad(tex, this.a.x + sx * w0, y0 + foot * f0, this.a.z + sz * w0, 0, t0, c0, this.a.x - sx * w0, y0 + foot * f0, this.a.z - sz * w0, 1, t0, c0, this.a.x - sx * w1, y0 + foot * f1, this.a.z - sz * w1, 1, t1, c1, this.a.x + sx * w1, y0 + foot * f1, this.a.z + sz * w1, 0, t1, c1);
+                    }
+                    y0 += foot;
+                    tv0 = tvf;
+                }
                 g.quad(tex, this.a.x + sx * wd, y0, this.a.z + sz * wd, 0, tv0, lo, this.a.x - sx * wd, y0, this.a.z - sz * wd, 1, tv0, lo, this.a.x - sx * wd, y1, this.a.z - sz * wd, 1, (tv0 + tv1) * 0.5f, lo, this.a.x + sx * wd, y1, this.a.z + sz * wd, 0, (tv0 + tv1) * 0.5f, lo);
                 g.quad(tex, this.a.x + sx * wd, y1, this.a.z + sz * wd, 0, (tv0 + tv1) * 0.5f, lo, this.a.x - sx * wd, y1, this.a.z - sz * wd, 1, (tv0 + tv1) * 0.5f, lo, this.a.x - sx * wd, y2, this.a.z - sz * wd, 1, tv1, hi, this.a.x + sx * wd, y2, this.a.z + sz * wd, 0, tv1,
                         hi);

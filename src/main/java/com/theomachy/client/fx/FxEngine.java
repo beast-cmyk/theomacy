@@ -114,6 +114,13 @@ public final class FxEngine {
             case ORB -> new Things.Orb(m, l);
             case DOME -> new Things.Dome(m, l);
             case GHOST -> new Things.Ghost(m, l);
+            case SEAL -> new Wonders.Seal(m, l);
+            case VOID -> new Wonders.Hole(m, l);
+            case NIGHT -> new Wonders.Night(m, l);
+            case TORNADO -> new Wonders.Tornado(m, l);
+            case SERPENT -> new Wonders.Serpent(m, l);
+            case CHARIOT -> new Wonders.Chariot(m, l);
+            case STARS -> new Wonders.Seven(m, l);
             default -> new Things.Spray(m, l);
         };
     }

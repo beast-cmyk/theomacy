@@ -392,7 +392,9 @@ public final class PlayerClips {
                     case HERA -> r.nextInt(4) == 0 ? 7 : 13;
                     case HERMES -> r.nextInt(3) == 0 ? 6 : 13;
                     case DIONYSUS -> r.nextInt(3) == 0 ? 10 : 5;
-                    case ARES, HEPHAESTUS, HESTIA -> 1;
+                    case ARES, HEPHAESTUS, HESTIA, TYPHON, TARTARUS, HELIOS -> 1;
+                    case HECATE, THANATOS -> r.nextInt(5) == 0 ? 12 : 13;
+                    case GAIA -> r.nextInt(3) == 0 ? 14 : 8;
                     case ARTEMIS -> r.nextInt(3) == 0 ? 11 : 13;
                     default -> 13;
                 };

@@ -59,6 +59,13 @@ public final class Costume extends PlayerItemInHandLayer<AbstractClientPlayer, P
             case HERMES -> new Held("caduceus", 0.8f, 1);
             case DIONYSUS -> new Held("thyrsus", 0.9f, 0);
             case HESTIA -> new Held("torch", 0.75f, 1);
+            case NYX -> new Held("moonstaff", 0.92f, 0);
+            case CHRONOS -> new Held("timestaff", 0.92f, 0);
+            case HECATE -> new Held("witchtorch", 0.75f, 1);
+            case THANATOS -> new Held("reaper", 0.88f, 0);
+            case GAIA -> new Held("rootstaff", 0.92f, 0);
+            case OURANOS -> new Held("starstaff", 0.92f, 0);
+            case HELIOS -> new Held("sunspear", 0.86f, 0);
             default -> null;
         };
     }
@@ -68,6 +75,7 @@ public final class Costume extends PlayerItemInHandLayer<AbstractClientPlayer, P
             case APOLLO, ARTEMIS -> new Held("bow", 0.85f, 2);
             case ATHENA, ARES -> new Held("shield", 0.82f, 3);
             case DIONYSUS -> new Held("cup", 0.95f, 4);
+            case HECATE -> new Held("witchtorch", 0.75f, 1);
             default -> null;
         };
     }

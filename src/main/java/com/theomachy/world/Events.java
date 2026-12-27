@@ -92,6 +92,14 @@ public final class Events {
         }
     }
 
+    /** Anyone who was stopped in time when the world was closed goes on now. */
+    @SubscribeEvent
+    public static void loaded(net.minecraftforge.event.entity.EntityJoinLevelEvent e) {
+        if (!e.getLevel().isClientSide) {
+            com.theomachy.god.Moves.wake(e.getEntity());
+        }
+    }
+
     @SubscribeEvent
     public static void stopped(ServerStoppedEvent e) {
         Act.clear();

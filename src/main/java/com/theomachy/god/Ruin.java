@@ -3,12 +3,14 @@ package com.theomachy.god;
 import com.theomachy.Conf;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.item.FallingBlockEntity;
 import net.minecraft.world.level.GameRules;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.BaseFireBlock;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
@@ -17,11 +19,17 @@ import net.minecraft.world.level.block.DoorBlock;
 import net.minecraft.world.level.block.LiquidBlock;
 import net.minecraft.world.level.block.SnowLayerBlock;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.common.Tags;
 
 import java.util.ArrayDeque;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
 import java.util.function.Consumer;
 
 /** What powers do to the world: break it, burn it, flood it, freeze it, bury it in green. Big jobs are spread over a few ticks so the game keeps up. */
@@ -32,12 +40,78 @@ public final class Ruin {
     private static final ArrayDeque<Job> JOBS = new ArrayDeque<>();
     private static int falling;
 
+    // what stood where before any power touched it, so that time can be turned back
+    private static final int REMEMBERED = 260000;
+    private static final Map<ResourceKey<Level>, LinkedHashMap<BlockPos, BlockState>> WAS = new HashMap<>();
+    private static final ArrayList<FallingBlockEntity> THROWN = new ArrayList<>();
+
     public static void clear() {
         JOBS.clear();
+        WAS.clear();
+        THROWN.clear();
+    }
+
+    private static LinkedHashMap<BlockPos, BlockState> was(ServerLevel level) {
+        return WAS.computeIfAbsent(level.dimension(), k -> new LinkedHashMap<>() {
+            @Override
+            protected boolean removeEldestEntry(Map.Entry<BlockPos, BlockState> e) {
+                return size() > REMEMBERED;
+            }
+        });
+    }
+
+    private static void note(ServerLevel level, BlockPos p) {
+        was(level).putIfAbsent(p.immutable(), level.getBlockState(p));
+    }
+
+    /** Change a block, and remember what it was. */
+    public static void put(ServerLevel level, BlockPos p, BlockState s, int flags) {
+        note(level, p);
+        level.setBlock(p, s, flags);
+    }
+
+    /** Everything that powers changed near here, lowest first, to be put back a little at a time. It's forgotten as it's handed over. */
+    static List<Map.Entry<BlockPos, BlockState>> changed(ServerLevel level, Vec3 at, double radius) {
+        List<Map.Entry<BlockPos, BlockState>> l = new ArrayList<>();
+        // what's still in the air has nowhere to come down
+        for (FallingBlockEntity f : THROWN) {
+            if (f.level() == level && f.position().distanceTo(at) < radius + 40) {
+                f.discard();
+            }
+        }
+        was(level).entrySet().removeIf(e -> {
+            if (e.getKey().distToCenterSqr(at) > radius * radius) {
+                return false;
+            }
+            if (level.getBlockState(e.getKey()) != e.getValue()) {
+                l.add(Map.entry(e.getKey(), e.getValue()));
+            }
+            return true;
+        });
+        l.sort((a, b) -> Integer.compare(a.getKey().getY(), b.getKey().getY()));
+        return l;
+    }
+
+    /** Put one back, without the ones round it noticing: they may not be there yet. */
+    static void restore(ServerLevel level, BlockPos p, BlockState s) {
+        level.setBlock(p, s, Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
     }
 
     public static void tick() {
         falling = 0;
+        for (int i = THROWN.size() - 1; i >= 0; i--) {
+            FallingBlockEntity f = THROWN.get(i);
+            if (f.isRemoved()) {
+                // where it came down there was nothing
+                for (int k = -1; k <= 1; k++) {
+                    BlockPos at = f.blockPosition().above(k);
+                    if (f.level() instanceof ServerLevel l && l.isLoaded(at) && l.getBlockState(at).is(f.getBlockState().getBlock()) && !was(l).containsKey(at) && (k == 0 || l.getBlockState(at.above()).isAir() && built(l.getBlockState(at)))) {
+                        was(l).put(at.immutable(), Blocks.AIR.defaultBlockState());
+                    }
+                }
+                THROWN.remove(i);
+            }
+        }
         long stop = System.nanoTime() + 12_000_000L;
         for (int i = 0; i < 6000 && !JOBS.isEmpty(); i++) {
             Job j = JOBS.poll();
@@ -78,7 +152,7 @@ public final class Ruin {
     }
 
     static void gone(ServerLevel level, BlockPos p) {
-        level.setBlock(p, Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS | (level.getBlockState(p).getBlock() instanceof DoorBlock ? Block.UPDATE_NEIGHBORS : 0));
+        put(level, p, Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS | (level.getBlockState(p).getBlock() instanceof DoorBlock ? Block.UPDATE_NEIGHBORS : 0));
     }
 
     /** Send this block flying, for real: it comes down somewhere as a block. */
@@ -89,7 +163,11 @@ public final class Ruin {
             return;
         }
         falling++;
+        note(level, p);
         FallingBlockEntity f = FallingBlockEntity.fall(level, p, s);
+        if (THROWN.size() < 4000) {
+            THROWN.add(f);
+        }
         f.dropItem = false;
         f.setHurtsEntities(1.5f, 12);
         f.setDeltaMovement(v);
@@ -156,11 +234,11 @@ public final class Ruin {
     private static void scorch(ServerLevel level, BlockPos p, BlockState b, int burn) {
         RandomSource r = level.random;
         if (b.is(Blocks.GRASS_BLOCK) || b.is(BlockTags.DIRT)) {
-            level.setBlock(p, (burn == 2 ? Blocks.SOUL_SOIL : r.nextInt(3) == 0 ? Blocks.COAL_BLOCK : Blocks.COARSE_DIRT).defaultBlockState(), 2);
+            put(level, p, (burn == 2 ? Blocks.SOUL_SOIL : r.nextInt(3) == 0 ? Blocks.COAL_BLOCK : Blocks.COARSE_DIRT).defaultBlockState(), 2);
         } else if (b.is(Tags.Blocks.STONE) && burn == 1 && r.nextInt(5) == 0) {
-            level.setBlock(p, Blocks.MAGMA_BLOCK.defaultBlockState(), 2);
+            put(level, p, Blocks.MAGMA_BLOCK.defaultBlockState(), 2);
         } else if (b.is(BlockTags.SAND) && burn == 1) {
-            level.setBlock(p, Blocks.GLASS.defaultBlockState(), 2);
+            put(level, p, Blocks.GLASS.defaultBlockState(), 2);
         } else if (!b.isCollisionShapeFullBlock(level, p)) {
             gone(level, p);
         }
@@ -174,12 +252,12 @@ public final class Ruin {
             BlockState f = BaseFireBlock.getState(level, p);
             if (soul && level.getBlockState(p.below()).isFaceSturdy(level, p.below(), Direction.UP)) {
                 if (gives(level, p.below(), level.getBlockState(p.below()), 3)) {
-                    level.setBlock(p.below(), Blocks.SOUL_SOIL.defaultBlockState(), 2);
+                    put(level, p.below(), Blocks.SOUL_SOIL.defaultBlockState(), 2);
                     f = Blocks.SOUL_FIRE.defaultBlockState();
                 }
             }
             if (f.canSurvive(level, p)) {
-                level.setBlock(p, f, 3);
+                put(level, p, f, 3);
             }
         }
     }
@@ -191,7 +269,7 @@ public final class Ruin {
             if (b.ignitedByLava() && level.random.nextDouble() < chance * 1.6 * (1.15 - d)) {
                 for (Direction s : Direction.values()) {
                     if (level.getBlockState(q.relative(s)).isAir()) {
-                        level.setBlock(q.relative(s), soul && s == Direction.UP ? Blocks.FIRE.defaultBlockState() : BaseFireBlock.getState(level, q.relative(s)), 3);
+                        put(level, q.relative(s), soul && s == Direction.UP ? Blocks.FIRE.defaultBlockState() : BaseFireBlock.getState(level, q.relative(s)), 3);
                         break;
                     }
                 }
@@ -269,6 +347,11 @@ public final class Ruin {
 
     /** Break what's weaker than this in a ball, throwing some of it along. */
     public static void smash(ServerLevel level, Vec3 at, double radius, double force, Vec3 along) {
+        smash(level, at, radius, force, along, true);
+    }
+
+    /** The same; soil says whether the ground goes too, or only what stands on it. */
+    public static void smash(ServerLevel level, Vec3 at, double radius, double force, Vec3 along, boolean soil) {
         if (!allowed(level)) {
             return;
         }
@@ -279,7 +362,7 @@ public final class Ruin {
                 continue;
             }
             BlockState b = level.getBlockState(q);
-            if (!gives(level, q, b, force) || b.getBlock() instanceof LiquidBlock) {
+            if (!gives(level, q, b, force) || b.getBlock() instanceof LiquidBlock || !soil && !built(b) && !b.is(BlockTags.LEAVES) && !b.canBeReplaced() && b.isCollisionShapeFullBlock(level, q)) {
                 continue;
             }
             if (told++ < 2) {
@@ -296,7 +379,7 @@ public final class Ruin {
     /** Water lies here a little while: it has no spring, so it drains away. */
     public static void wet(ServerLevel level, BlockPos p, int depth) {
         if (allowed(level) && level.getBlockState(p).canBeReplaced() && level.getFluidState(p).isEmpty() && !level.dimensionType().ultraWarm()) {
-            level.setBlock(p, Blocks.WATER.defaultBlockState().setValue(LiquidBlock.LEVEL, Mth.clamp(8 - depth, 1, 7)), 3);
+            put(level, p, Blocks.WATER.defaultBlockState().setValue(LiquidBlock.LEVEL, Mth.clamp(8 - depth, 1, 7)), 3);
             level.scheduleTick(p, net.minecraft.world.level.material.Fluids.FLOWING_WATER, 20 + level.random.nextInt(30));
         }
     }
@@ -305,15 +388,15 @@ public final class Ruin {
         each(level, at, radius, radius * 0.7, (q, d) -> {
             BlockState b = level.getBlockState(q);
             if (b.is(Blocks.WATER)) {
-                level.setBlock(q, (d < 0.6 ? Blocks.PACKED_ICE : Blocks.ICE).defaultBlockState(), 3);
+                put(level, q, (d < 0.6 ? Blocks.PACKED_ICE : Blocks.ICE).defaultBlockState(), 3);
             } else if (b.is(Blocks.LAVA)) {
-                level.setBlock(q, Blocks.OBSIDIAN.defaultBlockState(), 3);
+                put(level, q, Blocks.OBSIDIAN.defaultBlockState(), 3);
             } else if (b.is(BlockTags.FIRE)) {
                 gone(level, q);
             } else if (b.is(BlockTags.LEAVES) && level.random.nextInt(3) == 0) {
-                level.setBlock(q, Blocks.SNOW_BLOCK.defaultBlockState(), 2);
+                put(level, q, Blocks.SNOW_BLOCK.defaultBlockState(), 2);
             } else if (b.canBeReplaced() && b.getFluidState().isEmpty() && level.getBlockState(q.below()).isFaceSturdy(level, q.below(), Direction.UP) && Blocks.SNOW.defaultBlockState().canSurvive(level, q)) {
-                level.setBlock(q, Blocks.SNOW.defaultBlockState().setValue(SnowLayerBlock.LAYERS, 1 + level.random.nextInt(Math.max(1, (int) (4 * (1.2 - d))))), 2);
+                put(level, q, Blocks.SNOW.defaultBlockState().setValue(SnowLayerBlock.LAYERS, 1 + level.random.nextInt(Math.max(1, (int) (4 * (1.2 - d))))), 2);
             }
         });
     }
@@ -324,12 +407,12 @@ public final class Ruin {
             BlockState b = level.getBlockState(q);
             RandomSource r = level.random;
             if ((b.is(Blocks.DIRT) || b.is(Blocks.COARSE_DIRT) || b.is(Blocks.SOUL_SOIL)) && !level.getBlockState(q.above()).isSolidRender(level, q.above())) {
-                level.setBlock(q, Blocks.GRASS_BLOCK.defaultBlockState(), 2);
+                put(level, q, Blocks.GRASS_BLOCK.defaultBlockState(), 2);
             } else if (b.getBlock() instanceof BonemealableBlock g && !b.is(Blocks.GRASS_BLOCK) && r.nextDouble() < how * 0.8 && g.isValidBonemealTarget(level, q, b, false)) {
                 g.performBonemeal(level, r, q, b);
             } else if (b.is(Blocks.GRASS_BLOCK) && level.getBlockState(q.above()).isAir() && r.nextDouble() < how * 0.28) {
                 Block[] f = { Blocks.POPPY, Blocks.OXEYE_DAISY, Blocks.CORNFLOWER, Blocks.DANDELION, Blocks.PINK_TULIP, Blocks.GRASS, Blocks.GRASS, Blocks.ALLIUM };
-                level.setBlock(q.above(), f[r.nextInt(f.length)].defaultBlockState(), 2);
+                put(level, q.above(), f[r.nextInt(f.length)].defaultBlockState(), 2);
             }
         });
     }
@@ -347,16 +430,16 @@ public final class Ruin {
                 if (k < 4) {
                     gone(level, q);
                 } else if (k < 6) {
-                    level.setBlock(q, (vines ? Blocks.FLOWERING_AZALEA_LEAVES : Blocks.OAK_LEAVES).defaultBlockState().setValue(net.minecraft.world.level.block.LeavesBlock.PERSISTENT, true), 2);
+                    put(level, q, (vines ? Blocks.FLOWERING_AZALEA_LEAVES : Blocks.OAK_LEAVES).defaultBlockState().setValue(net.minecraft.world.level.block.LeavesBlock.PERSISTENT, true), 2);
                 } else if (k < 9) {
-                    level.setBlock(q, (b.is(BlockTags.PLANKS) || b.is(BlockTags.LOGS) ? Blocks.ROOTED_DIRT : Blocks.MOSSY_COBBLESTONE).defaultBlockState(), 2);
+                    put(level, q, (b.is(BlockTags.PLANKS) || b.is(BlockTags.LOGS) ? Blocks.ROOTED_DIRT : Blocks.MOSSY_COBBLESTONE).defaultBlockState(), 2);
                 } else {
-                    level.setBlock(q, Blocks.MOSS_BLOCK.defaultBlockState(), 2);
+                    put(level, q, Blocks.MOSS_BLOCK.defaultBlockState(), 2);
                 }
             } else if (b.is(Blocks.GRASS_BLOCK) && r.nextInt(3) == 0) {
-                level.setBlock(q, Blocks.MOSS_BLOCK.defaultBlockState(), 2);
+                put(level, q, Blocks.MOSS_BLOCK.defaultBlockState(), 2);
                 if (level.getBlockState(q.above()).isAir() && r.nextInt(3) == 0) {
-                    level.setBlock(q.above(), (vines ? Blocks.FLOWERING_AZALEA : Blocks.FERN).defaultBlockState(), 2);
+                    put(level, q.above(), (vines ? Blocks.FLOWERING_AZALEA : Blocks.FERN).defaultBlockState(), 2);
                 }
             }
         });
@@ -368,12 +451,171 @@ public final class Ruin {
             BlockState b = level.getBlockState(q);
             if (level.random.nextDouble() < how * (1.1 - d)) {
                 if (b.is(BlockTags.LEAVES) || b.is(BlockTags.LOGS) || b.is(BlockTags.PLANKS)) {
-                    level.setBlock(q, Blocks.STONE.defaultBlockState(), 2);
+                    put(level, q, Blocks.STONE.defaultBlockState(), 2);
                 } else if (b.is(Blocks.GRASS_BLOCK) || b.is(Blocks.DIRT)) {
-                    level.setBlock(q, (level.random.nextBoolean() ? Blocks.STONE : Blocks.ANDESITE).defaultBlockState(), 2);
+                    put(level, q, (level.random.nextBoolean() ? Blocks.STONE : Blocks.ANDESITE).defaultBlockState(), 2);
                 }
             }
         });
+    }
+
+    /** Every light goes out. */
+    public static void darken(ServerLevel level, Vec3 at, double radius) {
+        each(level, at, radius, Math.min(radius, 24), (q, d) -> {
+            BlockState b = level.getBlockState(q);
+            if (b.isAir()) {
+                return;
+            }
+            if (b.is(BlockTags.CAMPFIRES) || b.is(BlockTags.CANDLES) || b.is(Blocks.REDSTONE_LAMP) || b.is(Blocks.REDSTONE_TORCH) || b.is(Blocks.FURNACE)) {
+                if (b.hasProperty(BlockStateProperties.LIT) && b.getValue(BlockStateProperties.LIT)) {
+                    put(level, q, b.setValue(BlockStateProperties.LIT, false), 2);
+                }
+            } else if (b.is(Blocks.TORCH) || b.is(Blocks.WALL_TORCH) || b.is(Blocks.LANTERN) || b.is(Blocks.SOUL_LANTERN) || b.is(Blocks.SOUL_TORCH) || b.is(Blocks.SOUL_WALL_TORCH) || b.is(BlockTags.FIRE)) {
+                gone(level, q);
+            } else if (b.is(Blocks.GLOWSTONE) || b.is(Blocks.SEA_LANTERN) || b.is(Blocks.SHROOMLIGHT) || b.is(Blocks.JACK_O_LANTERN)) {
+                put(level, q, (b.is(Blocks.JACK_O_LANTERN) ? Blocks.CARVED_PUMPKIN : Blocks.SMOOTH_BASALT).defaultBlockState(), 2);
+            }
+        });
+    }
+
+    /** A hundred years go by: wood rots away, stone cracks and grows moss, copper turns green, crops ripen and die. */
+    public static void age(ServerLevel level, Vec3 at, double radius, double how) {
+        each(level, at, radius, Math.min(radius, 26), (q, d) -> {
+            BlockState b = level.getBlockState(q);
+            RandomSource r = level.random;
+            if (b.isAir() || r.nextDouble() > how * (1.2 - d)) {
+                return;
+            }
+            int k = r.nextInt(10);
+            if (b.is(Blocks.STONE_BRICKS)) {
+                put(level, q, (k < 5 ? Blocks.CRACKED_STONE_BRICKS : Blocks.MOSSY_STONE_BRICKS).defaultBlockState(), 2);
+            } else if (b.is(Blocks.CRACKED_STONE_BRICKS) || b.is(Blocks.MOSSY_COBBLESTONE) || b.is(Blocks.MOSSY_STONE_BRICKS)) {
+                if (k < 6) {
+                    dust(level, q, b);
+                }
+            } else if (b.is(Blocks.COBBLESTONE)) {
+                put(level, q, (k < 8 ? Blocks.MOSSY_COBBLESTONE : Blocks.GRAVEL).defaultBlockState(), 2);
+            } else if (b.is(Blocks.IRON_BLOCK) || b.is(Blocks.COPPER_BLOCK) || b.is(Blocks.CUT_COPPER)) {
+                put(level, q, (b.is(Blocks.CUT_COPPER) ? Blocks.OXIDIZED_CUT_COPPER : Blocks.OXIDIZED_COPPER).defaultBlockState(), 2);
+            } else if (b.is(BlockTags.LEAVES) || b.is(BlockTags.FLOWERS) || b.is(BlockTags.CROPS)) {
+                gone(level, q);
+            } else if (b.is(Blocks.GRASS_BLOCK)) {
+                if (k < 3) {
+                    put(level, q, (k == 0 ? Blocks.PODZOL : Blocks.COARSE_DIRT).defaultBlockState(), 2);
+                }
+            } else if (built(b) && gives(level, q, b, 6)) {
+                dust(level, q, b);
+            }
+        });
+    }
+
+    private static void dust(ServerLevel level, BlockPos q, BlockState b) {
+        if (level.random.nextInt(9) == 0) {
+            debris(level, Vec3.atCenterOf(q), new Vec3(0, 0.3, 0), 0.12, 6, b);
+        }
+        gone(level, q);
+    }
+
+    /** Whatever grows here dies. */
+    public static void wither(ServerLevel level, Vec3 at, double radius, double how) {
+        each(level, at, radius, Math.min(radius, 26), (q, d) -> {
+            BlockState b = level.getBlockState(q);
+            RandomSource r = level.random;
+            if (b.isAir() || r.nextDouble() > how * (1.25 - d)) {
+                return;
+            }
+            if (b.is(BlockTags.LEAVES) || b.is(BlockTags.CROPS) || b.is(Blocks.VINE) || b.is(Blocks.TALL_GRASS)) {
+                gone(level, q);
+            } else if (b.is(Blocks.GRASS_BLOCK) || b.is(Blocks.MOSS_BLOCK)) {
+                int k = r.nextInt(12);
+                put(level, q, (k < 6 ? Blocks.COARSE_DIRT : k < 9 ? Blocks.PODZOL : k < 11 ? Blocks.DIRT : Blocks.SOUL_SOIL).defaultBlockState(), 2);
+            } else if (b.is(BlockTags.FLOWERS) || b.is(Blocks.GRASS) || b.is(Blocks.FERN) || b.is(BlockTags.SAPLINGS)) {
+                put(level, q, r.nextInt(3) == 0 && Blocks.DEAD_BUSH.defaultBlockState().canSurvive(level, q) ? Blocks.DEAD_BUSH.defaultBlockState() : Blocks.AIR.defaultBlockState(), 2);
+            }
+        });
+    }
+
+    /** The heat of noon: water boils away, snow and ice go, grass burns up; and whatever will catch, does. */
+    public static void parch(ServerLevel level, Vec3 at, double radius, double how) {
+        each(level, at, radius, Math.min(radius, 12), (q, d) -> {
+            BlockState b = level.getBlockState(q);
+            RandomSource r = level.random;
+            if (b.isAir() || !level.canSeeSky(q.above()) || r.nextDouble() > how * (1.3 - d)) {
+                return;
+            }
+            if (b.is(Blocks.WATER) || b.is(BlockTags.SNOW) || b.is(BlockTags.ICE)) {
+                gone(level, q);
+            } else if (b.is(Blocks.GRASS_BLOCK)) {
+                put(level, q, (r.nextInt(3) == 0 ? Blocks.SAND : Blocks.COARSE_DIRT).defaultBlockState(), 2);
+            } else if (b.is(Blocks.SAND) && r.nextInt(5) == 0) {
+                put(level, q, Blocks.GLASS.defaultBlockState(), 2);
+            } else if (b.ignitedByLava()) {
+                light(level, q.above(), false);
+            }
+        });
+    }
+
+    /** A shaft straight down. */
+    public static void shaft(ServerLevel level, Vec3 at, double radius, int deep) {
+        if (!allowed(level)) {
+            return;
+        }
+        int n = Mth.ceil(radius + 1);
+        BlockPos c = BlockPos.containing(at);
+        for (int y = 6; y >= -deep; y--) {
+            double w = radius * (1 - Math.max(0, -y) * 0.35 / deep);
+            for (int x = -n; x <= n; x++) {
+                for (int z = -n; z <= n; z++) {
+                    double a = Math.atan2(z, x), d = Math.sqrt(x * x + z * z) / (w * (0.9 + 0.1 * Math.sin(a * 5 + y * 0.4)));
+                    if (d > 1.18) {
+                        continue;
+                    }
+                    int yy = y;
+                    job(level, c.offset(x, y, z), q -> {
+                        BlockState b = level.getBlockState(q);
+                        if (!gives(level, q, b, 50) && b.getFluidState().isEmpty()) {
+                            return;
+                        }
+                        if (d <= 1) {
+                            put(level, q, yy == -deep ? Blocks.MAGMA_BLOCK.defaultBlockState() : Blocks.AIR.defaultBlockState(), 2);
+                        } else if (yy <= 0) {
+                            put(level, q, (level.random.nextInt(3) == 0 ? Blocks.BLACKSTONE : level.random.nextInt(9) == 0 ? Blocks.CRYING_OBSIDIAN : Blocks.BASALT).defaultBlockState(), 2);
+                        }
+                    });
+                }
+            }
+        }
+    }
+
+    /** The land itself is pushed up by this much here, with whatever is on it. */
+    public static void lift(ServerLevel level, int x, int z, int by) {
+        int top = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z);
+        BlockPos.MutableBlockPos p = new BlockPos.MutableBlockPos(x, top - 1, z);
+        // the ground is under anything that was built or grew on it
+        for (int i = 0; i < 24 && (level.getBlockState(p).isAir() || built(level.getBlockState(p)) || !level.getBlockState(p).isCollisionShapeFullBlock(level, p)); i++) {
+            p.setY(p.getY() - 1);
+        }
+        int soil = p.getY(), high = Math.min(level.getHeight(Heightmap.Types.WORLD_SURFACE, x, z), soil + 26);
+        BlockState skin = level.getBlockState(p), under = level.getBlockState(p.below());
+        if (!skin.getFluidState().isEmpty() || !gives(level, p, skin, 60)) {
+            skin = Blocks.STONE.defaultBlockState();
+        }
+        for (int y = high; y > soil; y--) {
+            BlockPos from = new BlockPos(x, y, z), to = from.above(by);
+            BlockState b = level.getBlockState(from);
+            if (!b.isAir() || !level.getBlockState(to).isAir()) {
+                if (level.isInWorldBounds(to) && !b.hasBlockEntity()) {
+                    put(level, to, b, 2 | 16);
+                }
+            }
+        }
+        for (int y = soil + by; y > soil - 1; y--) {
+            BlockPos q = new BlockPos(x, y, z);
+            if (level.isInWorldBounds(q)) {
+                int deep = soil + by - y;
+                put(level, q, deep == 0 ? skin : deep < 3 && under.is(BlockTags.DIRT) ? under : level.random.nextInt(5) == 0 ? Blocks.ANDESITE.defaultBlockState() : Blocks.STONE.defaultBlockState(), 2 | 16);
+            }
+        }
     }
 
     public static int top(ServerLevel level, double x, double z) {

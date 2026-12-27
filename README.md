@@ -1,6 +1,9 @@
 # Theomachy: War of the Gods
 
-A mod for Minecraft Java 1.20.1 with Forge. Be any of fourteen Greek gods, in your own skin and their robes.
+A mod for Minecraft Java 1.20.1 with Forge. Be any of twenty-four Greek gods, in your own skin and their robes.
+
+The Olympians and their kin: Zeus, Hades, Poseidon and the rest. New in 1.1.0, the older gods: Nyx, Chronos, Hecate, Thanatos,
+Typhon, Gaia, Ouranos, Tartarus, Helios and Aeolus.
 
 ## What you need
 
@@ -24,6 +27,12 @@ monsters, Titans, temples, Olympus and the Underworld. You can change that later
 | Jump twice | Fly, or stop flying |
 
 All keys can be changed in Options > Controls > Theomachy.
+
+A few powers do more than one thing:
+
+- Hecate's crossroads: crouch as you cast to mark a place, cast normally to go back to it
+- Helios' chariot: crouch to get off
+- Chronos' Turn It Back: puts back what the gods' powers have broken around you
 
 Powers use ichor, the gold bar, which fills up again by itself. Faith makes you stronger: you get it from killing monsters
 and Titans and from the people at your temples.

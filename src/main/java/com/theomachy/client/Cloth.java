@@ -51,6 +51,16 @@ final class Cloth {
         cut(God.HERMES, new Cut(6.4f, 1.6f, 0xFFF4E0, LINEN, 1, W), new Cut(11, 1.1f, 0xE8B45A, WOOL, 1, W));
         cut(God.DIONYSUS, new Cut(10.4f, 1.5f, 0xA45AC0, WOOL, 2, W), new Cut(14, 1.15f, 0x6A3490, WOOL, 2, W));
         cut(God.HESTIA, new Cut(11.8f, 1.6f, 0xF4DCC0, LINEN, 0, 0xFFB070), new Cut(16, 1.2f, 0xD87A3A, WOOL, 0, 0xFFD890));
+        cut(God.NYX, new Cut(11.8f, 1.8f, 0x3A3270, LINEN, 0, 0xB8A8FF), new Cut(21, 1.6f, 0x2C2660, WOOL, 0, 0xB8A8FF));
+        cut(God.CHRONOS, new Cut(11.8f, 1.5f, 0xEFE6D0, LINEN, 1, W), new Cut(18, 1.25f, 0x2F8A7C, WOOL, 0, 0xF0D890));
+        cut(God.HECATE, new Cut(11.6f, 1.6f, 0x4A3064, LINEN, 0, 0x8CFF9A), new Cut(19, 1.4f, 0x5A2A7A, WOOL, 0, 0x8CFF9A));
+        cut(God.THANATOS, new Cut(11.6f, 1.4f, 0x2A2C34, WOOL, 0, 0xA8B4C4), null);
+        cut(God.TYPHON, null, new Cut(15, 1.2f, 0x4A5A30, WOOL, 2, 0xC0B070));
+        cut(God.GAIA, new Cut(11.4f, 1.6f, 0x7A6444, LINEN, 2, W), new Cut(17, 1.35f, 0x5E7A34, WOOL, 2, W));
+        cut(God.OURANOS, new Cut(11.8f, 1.6f, 0x2E44A0, LINEN, 0, 0xDCE8FF), new Cut(21, 1.5f, 0x22306E, WOOL, 1, 0xF0E0A0));
+        cut(God.TARTARUS, null, new Cut(19, 1.35f, 0x4A1216, WOOL, 0, 0xFF7A5A));
+        cut(God.HELIOS, null, new Cut(18, 1.3f, 0xF08A20, WOOL, 1, W));
+        cut(God.AEOLUS, new Cut(9.6f, 1.9f, 0xEAF6FA, LINEN, 1, W), new Cut(18, 1.4f, 0x9CCCDC, LINEN, 1, W));
     }
 
     private static final int SN = 22, SR = 6, CN = 7, CR = 9;

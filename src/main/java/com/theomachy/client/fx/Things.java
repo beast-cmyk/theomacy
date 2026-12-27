@@ -32,8 +32,8 @@ import java.util.List;
 final class Things {
     static final ResourceLocation TEXTURE = new ResourceLocation(Theomachy.ID, "textures/entity/things.png"), BARK = new ResourceLocation(Theomachy.ID, "textures/entity/bark.png");
     // by number: see Moves
-    private static final String[] NAMES = { "thunderbolt", "trident", "bident", "spear", "hammer", "sword", "arrow", "hand", "eye", "scythe", "shield", "boulder", "moon", "thyrsus", "feather", "gate" };
-    private static final int THUNDERBOLT = 0, EYE = 8, SHIELD = 10, BOULDER = 11, MOON = 12, FEATHER = 14, HAND = 7, GATE = 15;
+    private static final String[] NAMES = { "thunderbolt", "trident", "bident", "spear", "hammer", "sword", "arrow", "hand", "eye", "scythe", "shield", "boulder", "moon", "thyrsus", "feather", "gate", "hourglass", "reaper", "sunspear" };
+    private static final int THUNDERBOLT = 0, EYE = 8, SHIELD = 10, BOULDER = 11, MOON = 12, FEATHER = 14, HAND = 7, GATE = 15, HOURGLASS = 16;
 
     private static Quaternionf turn(Vec3 up) {
         return new Quaternionf().rotationTo(new Vector3f(0, 1, 0), new Vector3f((float) up.x, (float) up.y, (float) up.z));
@@ -43,6 +43,14 @@ final class Things {
         VertexConsumer vc = to.getBuffer(a < 0.99f ? RenderType.entityTranslucent(TEXTURE) : RenderType.entityCutoutNoCull(TEXTURE));
         for (Shape.Part p : Shape.get("things").group(name)) {
             p.draw(poses.last(), vc, light, OverlayTexture.NO_OVERLAY, r, g, b, a);
+        }
+    }
+
+    /** The same thing again, laid over itself as light, so that it burns whichever way it's turned. */
+    static void burning(String name, PoseStack poses, MultiBufferSource to, float r, float g, float b) {
+        VertexConsumer vc = to.getBuffer(RenderType.eyes(TEXTURE));
+        for (Shape.Part p : Shape.get("things").group(name)) {
+            p.draw(poses.last(), vc, LightTexture.FULL_BRIGHT, OverlayTexture.NO_OVERLAY, r, g, b, 1);
         }
     }
 
@@ -177,7 +185,13 @@ final class Things {
                         poses.mulPose(Axis.YP.rotation((float) Math.atan2(cam.x - p.x, cam.z - p.z)));
                     }
                 }
-                default -> poses.mulPose(Axis.YP.rotation(this.m.seed() % 7));
+                default -> {
+                    poses.mulPose(Axis.YP.rotation(this.m.seed() % 7));
+                    if (this.what == HOURGLASS) {
+                        // it's turned over, and the sand runs the other way
+                        poses.mulPose(Axis.ZP.rotation(Mth.PI * ease(Mth.clamp((t - 12) / 26, 0, 1))));
+                    }
+                }
             }
             poses.scale(s, s, s);
             if (this.what == FEATHER) {
@@ -733,6 +747,10 @@ final class Things {
         void draw(Pen g, float pt) {
             Vec3 p = this.was.lerp(this.at, pt), d = this.at.subtract(this.was), q = p.subtract(d.scale(Math.min(3, this.age)));
             float a = this.age >= this.m.life() ? Math.max(0, 1 - (this.age + pt - this.m.life()) / 3) : 1, s = this.size;
+            if (this.m.x() != 0 && who() == Minecraft.getInstance().player && Minecraft.getInstance().options.getCameraType().isFirstPerson()) {
+                // on its way into their own eyes: it fades before it gets there
+                a *= Mth.clamp((float) (p.distanceTo(new Vec3(g.cx, g.cy, g.cz)) - 1.5) / 7, 0, 1);
+            }
             g.strip(Pen.Tex.BEAM, q.x, q.y, q.z, p.x, p.y, p.z, 0, s * 0.45f, -this.age * 0.2f, 1 - this.age * 0.2f, Pen.argb(this.m.c1(), 0), Pen.argb(this.m.c1(), a));
             g.glow(p.x, p.y, p.z, s * 1.9f, this.m.c1(), a * 0.9f);
             g.glow(p.x, p.y, p.z, s * 0.75f, 0xFFFFFF, a);

@@ -73,7 +73,8 @@ public class Realm extends ChunkGenerator {
             // everyone else has a temple on the terrace below, looking in towards the palace
             int n = 0;
             for (God g : God.ALL) {
-                if (g == God.ZEUS) {
+                // the older gods never lived here, and worlds that already have an Olympus have to keep the one they have
+                if (g == God.ZEUS || g.ordinal() > God.HESTIA.ordinal()) {
                     continue;
                 }
                 double a = Math.toRadians(-90 + 34 + n++ * (292.0 / 12));

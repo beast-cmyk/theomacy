@@ -13,7 +13,7 @@ import net.minecraft.util.FormattedCharSequence;
 
 /** The first question: leave the world as it is, or put the myths in it. */
 public class WorldScreen extends Screen {
-    private static final int SIGN = 14;
+    private static final int SIGN = 30;
 
     public WorldScreen() {
         super(Component.translatable("theomachy.first"));

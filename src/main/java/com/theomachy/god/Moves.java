@@ -13,9 +13,9 @@ import java.util.Set;
 import java.util.function.Consumer;
 
 /** The shapes that powers are made of: things thrown, waves, streams, dashes, things that fall, places that hurt. */
-final class Moves {
+public final class Moves {
     // the giant things that can be shown (Fx.PROP): the number, and how it moves in hundreds
-    static final int THUNDERBOLT = 0, TRIDENT = 1, BIDENT = 2, SPEAR = 3, HAMMER = 4, SWORD = 5, ARROW = 6, HAND = 7, EYE = 8, SCYTHE = 9, SHIELD = 10, BOULDER = 11, MOON = 12, THYRSUS = 13, FEATHER = 14, GATE = 15;
+    static final int THUNDERBOLT = 0, TRIDENT = 1, BIDENT = 2, SPEAR = 3, HAMMER = 4, SWORD = 5, ARROW = 6, HAND = 7, EYE = 8, SCYTHE = 9, SHIELD = 10, BOULDER = 11, MOON = 12, THYRSUS = 13, FEATHER = 14, GATE = 15, HOURGLASS = 16, REAPER = 17, SUNSPEAR = 18;
     static final int FLY = 0, FALL = 100, RISE = 200, SWING = 300, SPIN = 400, HOLD = 500;
 
     /** Throw something: it goes straight, or after someone, and does this where it lands. What it passes through is given to hit; if that says so, it goes on. */
@@ -130,6 +130,45 @@ final class Moves {
             }
             return t < n;
         });
+    }
+
+    private static final String HELD = "theomachyHeld";
+
+    /** Stop someone altogether: they don't move, turn or think until it's over. */
+    static void still(Cast c, LivingEntity e, int ticks) {
+        Vec3 at = e.position();
+        float yaw = e.getYRot(), head = e.getYHeadRot(), pitch = e.getXRot();
+        if (e instanceof net.minecraft.world.entity.Mob m && !m.isNoAi()) {
+            m.setNoAi(true);
+            // written on them too, in case the world is closed before it's over
+            m.getPersistentData().putBoolean(HELD, true);
+            Act.run(c.level, e, ticks + 1, t -> {
+                if (t >= ticks) {
+                    wake(e);
+                }
+                return true;
+            });
+        }
+        Act.run(c.level, e, ticks, t -> {
+            e.setDeltaMovement(Vec3.ZERO);
+            e.hurtMarked = true;
+            if (e.position().distanceToSqr(at) > 1.0E-4) {
+                e.teleportTo(at.x, at.y, at.z);
+            }
+            e.setYRot(yaw);
+            e.setXRot(pitch);
+            e.setYHeadRot(head);
+            e.yBodyRot = yaw;
+            return e.isAlive();
+        });
+    }
+
+    /** Whoever was stopped goes on. */
+    public static void wake(Entity e) {
+        if (e instanceof net.minecraft.world.entity.Mob m && m.getPersistentData().getBoolean(HELD)) {
+            m.getPersistentData().remove(HELD);
+            m.setNoAi(false);
+        }
     }
 
     static List<LivingEntity> first(List<LivingEntity> l, int n) {

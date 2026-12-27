@@ -17,7 +17,7 @@ import java.util.List;
 
 /** Where you choose who to be. Every god can be looked at, in their own robes, before you become them. */
 public class GodScreen extends Screen {
-    private static final int CELL = 25;
+    private static final int CELL = 22, ACROSS = 8, DOWN = 3, WIDE = CELL * ACROSS, ROW = 20;
     private God look;
     private Button become;
     private int left, top, side;
@@ -34,7 +34,7 @@ public class GodScreen extends Screen {
         int wide = Math.min(this.width - 12, 400);
         this.left = (this.width - wide) / 2;
         this.top = Math.max(4, (this.height - 236) / 2);
-        this.side = this.left + 7 * CELL + 12;
+        this.side = this.left + WIDE + 11;
         int rw = this.left + wide - this.side, y = Math.min(this.height - 24, this.top + 210);
         this.become = addRenderableWidget(Button.builder(Component.empty(), b -> {
             ClientGods.ask(AskMsg.GOD, this.look.ordinal());
@@ -64,13 +64,17 @@ public class GodScreen extends Screen {
 
     private int cell(double mx, double my) {
         int x = (int) (mx - this.left) / CELL, y = (int) (my - this.top - 14) / CELL;
-        return mx >= this.left && my >= this.top + 14 && x < 7 && y < 2 ? y * 7 + x : -1;
+        return mx >= this.left && my >= this.top + 14 && x < ACROSS && y < DOWN ? y * ACROSS + x : -1;
+    }
+
+    /** Where the list of powers begins. */
+    private int powers() {
+        return this.top + 14 + DOWN * CELL + 29;
     }
 
     private int power(double mx, double my) {
-        int y0 = this.top + 14 + 2 * CELL + 32;
-        int i = (int) Math.floor((my - y0) / 22);
-        return mx >= this.left && mx < this.left + 7 * CELL && i >= 0 && i < 5 ? i : -1;
+        int i = (int) Math.floor((my - powers()) / ROW);
+        return mx >= this.left && mx < this.left + WIDE && i >= 0 && i < 5 ? i : -1;
     }
 
     @Override
@@ -103,19 +107,19 @@ public class GodScreen extends Screen {
         int over = cell(mx, my);
         for (int i = 0; i < God.ALL.length; i++) {
             God q = God.ALL[i];
-            int x = this.left + i % 7 * CELL, y = this.top + 14 + i / 7 * CELL;
+            int x = this.left + i % ACROSS * CELL, y = this.top + 14 + i / ACROSS * CELL;
             boolean on = q == this.look, hot = i == over;
             Hud.plate(g, x, y, CELL - 2, CELL - 2, 0xFF000000 | (on ? q.light : q == now ? 0xFFD66A : hot ? 0xB0A890 : 0x4A443A), on ? 0xF0000000 | (q.main & 0xfefefe) >> 1 : 0xE0181420);
             Hud.icon(g, i, 0, x + 2, y + 2, CELL - 6, on ? 0xFFFFFF : q.light, on || hot ? 1 : 0.8f);
         }
         // the name, and what they're god of
-        int y = this.top + 14 + 2 * CELL + 3;
+        int y = this.top + 14 + DOWN * CELL + 1;
         g.pose().pushPose();
         g.pose().translate(this.left, y, 0);
         g.pose().scale(1.5f, 1.5f, 1);
         g.drawString(this.font, this.look.title(), 0, 0, 0xFFFFFFFF, true);
         g.pose().popPose();
-        List<FormattedCharSequence> about = this.font.split(this.look.about(), (int) (7 * CELL / 0.75f));
+        List<FormattedCharSequence> about = this.font.split(this.look.about(), (int) (WIDE / 0.75f));
         g.pose().pushPose();
         g.pose().translate(this.left, y + 14, 0);
         g.pose().scale(0.75f, 0.75f, 1);
@@ -123,18 +127,18 @@ public class GodScreen extends Screen {
             g.drawString(this.font, about.get(i), 0, i * 9, 0xFFC8C0B0, true);
         }
         g.pose().popPose();
-        int py = this.top + 14 + 2 * CELL + 32, hot = power(mx, my);
+        int py = powers(), hot = power(mx, my);
         for (int i = 0; i < 5; i++) {
-            int yy = py + i * 22;
-            Hud.plate(g, this.left, yy, 7 * CELL - 2, 21, i == 4 ? 0xFF8A6A2A : i == hot ? 0xFF000000 | this.look.main : 0xFF3A3630, i == 4 ? 0xE0302412 : 0xE0181420);
-            Hud.icon(g, this.look.ordinal(), i + 1, this.left + 3, yy + 2, 17, this.look.light, 1);
-            g.drawString(this.font, this.look.power(i), this.left + 24, yy + 3, i == 4 ? 0xFFFFD66A : 0xFFFFFFFF, true);
+            int yy = py + i * ROW;
+            Hud.plate(g, this.left, yy, WIDE - 2, ROW - 1, i == 4 ? 0xFF8A6A2A : i == hot ? 0xFF000000 | this.look.main : 0xFF3A3630, i == 4 ? 0xE0302412 : 0xE0181420);
+            Hud.icon(g, this.look.ordinal(), i + 1, this.left + 3, yy + 1, 17, this.look.light, 1);
+            g.drawString(this.font, this.look.power(i), this.left + 24, yy + 2, i == 4 ? 0xFFFFD66A : 0xFFFFFFFF, true);
             Component k = Keys.POWERS[i].getTranslatedKeyMessage();
-            g.drawString(this.font, k, this.left + 7 * CELL - 7 - this.font.width(k), yy + 3, 0xFFA8A090, true);
+            g.drawString(this.font, k, this.left + WIDE - 7 - this.font.width(k), yy + 2, 0xFFA8A090, true);
             g.pose().pushPose();
-            g.pose().translate(this.left + 24, yy + 13, 0);
+            g.pose().translate(this.left + 24, yy + 12, 0);
             g.pose().scale(0.5f, 0.5f, 1);
-            List<FormattedCharSequence> l = this.font.split(this.look.powerAbout(i), (7 * CELL - 30) * 2);
+            List<FormattedCharSequence> l = this.font.split(this.look.powerAbout(i), (WIDE - 30) * 2);
             if (!l.isEmpty()) {
                 g.drawString(this.font, l.get(0), 0, 0, 0xFFB8B0A0, false);
             }

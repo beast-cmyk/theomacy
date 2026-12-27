@@ -360,9 +360,9 @@ final class Architect {
                 switch (g) {
                     case ARTEMIS -> olive(o, x, 0, z, Blocks.BIRCH_LEAVES, r);
                     case APHRODITE -> olive(o, x, 0, z, Blocks.CHERRY_LEAVES, r);
-                    case ATHENA, HESTIA, HERA -> olive(o, x, 0, z, Blocks.OAK_LEAVES, r);
+                    case ATHENA, HESTIA, HERA, GAIA, AEOLUS -> olive(o, x, 0, z, Blocks.OAK_LEAVES, r);
                     case DIONYSUS -> olive(o, x, 0, z, Blocks.FLOWERING_AZALEA_LEAVES, r);
-                    case HADES, HEPHAESTUS, ARES -> bowl(o, x, 0, z, s, true);
+                    case HADES, HEPHAESTUS, ARES, NYX, HECATE, THANATOS, TYPHON, TARTARUS -> bowl(o, x, 0, z, s, true);
                     default -> cypress(o, x, 0, z, 7 + r.nextInt(4));
                 }
             }

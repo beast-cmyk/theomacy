@@ -35,7 +35,7 @@ final class PowersThree {
             if (Ruin.allowed(c.level) && c.r.nextInt(3) == 0) {
                 BlockPos q = BlockPos.containing(c.ground(to));
                 if (c.level.getBlockState(q).canBeReplaced()) {
-                    c.level.setBlock(q, Blocks.LAVA.defaultBlockState().setValue(net.minecraft.world.level.block.LiquidBlock.LEVEL, 2), 3);
+                    Ruin.put(c.level, q, Blocks.LAVA.defaultBlockState().setValue(net.minecraft.world.level.block.LiquidBlock.LEVEL, 2), 3);
                 }
             }
         });
@@ -84,7 +84,7 @@ final class PowersThree {
                         c.later(6, () -> {
                             BlockPos b = BlockPos.containing(c.ground(q.add(0, 1, 0))).below();
                             if (Ruin.gives(c.level, b, c.level.getBlockState(b), 50)) {
-                                c.level.setBlock(b, (c.r.nextBoolean() ? Blocks.MAGMA_BLOCK : Blocks.LAVA).defaultBlockState(), 3);
+                                Ruin.put(c.level, b, (c.r.nextBoolean() ? Blocks.MAGMA_BLOCK : Blocks.LAVA).defaultBlockState(), 3);
                             }
                         });
                     }
@@ -140,7 +140,7 @@ final class PowersThree {
                                     BlockPos q = new BlockPos((int) at.x + x, base + y, (int) at.z + z);
                                     BlockState old = c.level.getBlockState(q);
                                     if (old.isAir() || Ruin.gives(c.level, q, old, 50) || !old.getFluidState().isEmpty()) {
-                                        Ruin.job(c.level, q, p -> c.level.setBlock(p, b.defaultBlockState(), 2));
+                                        Ruin.job(c.level, q, p -> Ruin.put(c.level, p, b.defaultBlockState(), 2));
                                     }
                                 }
                             }
@@ -209,8 +209,7 @@ final class PowersThree {
                     Moves.root(c, e, 200);
                     if (e instanceof Mob m && e.getMaxHealth() < 150) {
                         m.setTarget(null);
-                        m.setNoAi(true);
-                        Act.later(c.level, e, 180, () -> m.setNoAi(false));
+                        Moves.still(c, e, 180);
                     }
                 }
             }

@@ -118,7 +118,7 @@ final class PowersTwo {
         if (Ruin.allowed(c.level)) {
             for (int i = 0; i < Math.max(1, Math.round(e.getBbHeight())); i++) {
                 if (c.level.getBlockState(q.above(i)).canBeReplaced()) {
-                    c.level.setBlock(q.above(i), (i == 0 ? Blocks.ANDESITE_WALL : Blocks.CHISELED_STONE_BRICKS).defaultBlockState(), 3);
+                    Ruin.put(c.level, q.above(i), (i == 0 ? Blocks.ANDESITE_WALL : Blocks.CHISELED_STONE_BRICKS).defaultBlockState(), 3);
                 }
             }
         }

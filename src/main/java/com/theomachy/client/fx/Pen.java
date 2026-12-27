@@ -23,7 +23,7 @@ import java.util.Arrays;
 public final class Pen {
     /** Pictures: the first ones are laid over what's behind them, the rest are added to it as light. */
     public enum Tex {
-        CRACK(false), WATER(false), FOAM(false), MIST(false), DUST(false), SPRITES(false), GLOW(true), FLARE(true), RAYS(true), BEAM(true), BOLT(true), RING(true), SLASH(true), SUN(true), CRACK_GLOW(true), LIGHT(true), MIST_LIGHT(true);
+        CRACK(false), WATER(false), FOAM(false), MIST(false), DUST(false), SPRITES(false), NIGHT(false), GLOW(true), FLARE(true), RAYS(true), BEAM(true), BOLT(true), RING(true), SLASH(true), SUN(true), CRACK_GLOW(true), LIGHT(true), MIST_LIGHT(true);
 
         final boolean light;
         final ResourceLocation file;
@@ -31,7 +31,7 @@ public final class Pen {
         Tex(boolean light) {
             this.light = light;
             String n = name().toLowerCase(java.util.Locale.ROOT);
-            this.file = new ResourceLocation(Theomachy.ID, "textures/fx/" + (n.equals("light") ? "glow" : n.equals("mist_light") ? "mist" : n) + ".png");
+            this.file = new ResourceLocation(Theomachy.ID, "textures/fx/" + (n.equals("light") || n.equals("night") ? "glow" : n.equals("mist_light") ? "mist" : n) + ".png");
         }
     }
 
