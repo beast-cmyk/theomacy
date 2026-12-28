@@ -38,6 +38,7 @@ A few powers do more than one thing:
 - Helios' chariot: crouch to get off
 - Chronos' Turn It Back: puts back what the gods' powers have broken within 72 blocks of you
 - Eros' golden arrow: whoever it hits fights for you for two minutes and can't hurt you. It doesn't hurt them. Only Titans resist it
+- Eros' arrow of lead: for fifteen seconds every mob nearby attacks whoever it hit, then the next one, until one is left. None of them go for you meanwhile
 - Pan's pipes: every mob near you walks to where you look for ten seconds, even off a cliff. Only Titans resist it
 - Hypnos: whoever is asleep is hurt three times as much
 - Kronos: Cough It Up throws out whoever you swallowed with Swallow Whole

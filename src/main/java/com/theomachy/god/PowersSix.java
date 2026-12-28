@@ -257,6 +257,72 @@ final class PowersSix {
         }
     }
 
+    /** Everyone hates whoever has the lead in them. When that one's gone it's somebody else's turn, until there's only one left. */
+    private static void hate(Cast c, LivingEntity first, int ticks) {
+        LivingEntity[] it = { null };
+        Vec3[] at = { first.position() };
+        List<Mob> all = new ArrayList<>();
+        c.act(ticks, t -> {
+            int left = ticks - t;
+            LivingEntity x = it[0];
+            if (x == null || !x.isAlive()) {
+                x = t == 0 && first.isAlive() ? first : null;
+                for (LivingEntity e : x == null ? c.foes(at[0], 30) : List.<LivingEntity>of()) {
+                    if (x == null && e instanceof Mob) {
+                        x = e;
+                    }
+                }
+                if (x == null) {
+                    return false;
+                }
+                it[0] = x;
+                c.give(x, MobEffects.GLOWING, left, 0);
+                c.give(x, MobEffects.WEAKNESS, left, 1);
+                c.fx(Fx.AURA, x.position(), Vec3.ZERO, 1.2, left, LEAD, BLOOD, x.getId());
+                if (t > 0) {
+                    c.fx(Fx.SHOCK, x.position(), 9, 16, LEAD, BLOOD, 1);
+                    c.fx(Fx.BLAST, middle(x), 1.6, 18, 7);
+                    c.sound(SoundEvents.ANVIL_LAND, x.position(), 2, 0.7);
+                }
+            }
+            LivingEntity h = x;
+            at[0] = h.position();
+            if (t % 8 == 0 || all.contains(h)) {
+                all.clear();
+                for (LivingEntity e : Moves.first(c.foes(at[0], 34), 32)) {
+                    if (e != h && e instanceof Mob m) {
+                        all.add(m);
+                        if (Minds.spites(m, h) && !(m instanceof Titan)) {
+                            Minds.aim(m, h);
+                        } else {
+                            Minds.spite(c, m, h, left);
+                        }
+                        m.getNavigation().moveTo(h, 1.6);
+                    }
+                }
+                // and that one has its hands full. With nobody left to hate it, it just stands there
+                if (h instanceof Mob m && !(h instanceof Titan)) {
+                    if (all.isEmpty()) {
+                        Minds.lose(c, m, 14);
+                    } else {
+                        Minds.spite(c, m, all.get(0), 14);
+                        m.getNavigation().moveTo(all.get(0), 1.2);
+                    }
+                }
+            }
+            for (Mob m : all) {
+                Minds.watch(m);
+                double reach = 2 + (m.getBbWidth() + h.getBbWidth()) * 0.5;
+                if (m.isAlive() && t % 12 == m.getId() % 12 && m.distanceToSqr(h) < reach * reach) {
+                    m.swing(net.minecraft.world.InteractionHand.MAIN_HAND);
+                    c.hurt(h, 6);
+                    c.spray(middle(h), UP.scale(0.1), 1, 5, 0.25, 20, 0xFF6A6A);
+                }
+            }
+            return true;
+        });
+    }
+
     static final Power[] EROS = {
         Power.of("bow", 23, 9, 26, c -> {
             Vec3 a = c.hand(), to = c.aim(90);
@@ -284,41 +350,14 @@ final class PowersSix {
                 c.fx(Fx.BLAST, w, 3, 26, 7);
                 c.fx(Fx.SHOCK, c.ground(w), 24, 24, LEAD, BLOOD, 1);
                 c.sound(SoundEvents.ANVIL_LAND, w, 3, 0.5);
-                c.hurt(w, 2.4, 14, 0.3);
-                // whoever has the lead in them, everyone hates
-                LivingEntity hated = null;
-                for (LivingEntity x : c.foes(w, 3.4)) {
-                    hated = hated == null ? x : hated;
-                }
-                if (hated == null) {
+                List<LivingEntity> l = c.foes(w, 5);
+                if (l.isEmpty()) {
                     return;
                 }
-                LivingEntity h = hated;
-                c.give(h, MobEffects.GLOWING, 260, 0);
-                c.give(h, MobEffects.WEAKNESS, 260, 2);
-                c.fx(Fx.AURA, h.position(), Vec3.ZERO, 1.2, 260, LEAD, BLOOD, h.getId());
-                for (LivingEntity x : Moves.first(c.foes(w, 28), 24)) {
-                    if (x != h && x instanceof Mob m) {
-                        Minds.spite(c, m, h, 260);
-                        c.act(260, t -> {
-                            if (!m.isAlive() || !h.isAlive() || !Minds.spites(m, h)) {
-                                Minds.release(m, h);
-                                return false;
-                            }
-                            Minds.watch(m);
-                            if (t % 8 == 0) {
-                                Minds.aim(m, h);
-                                m.getNavigation().moveTo(h, 1.6);
-                            }
-                            if (t % 12 == m.getId() % 12 && m.distanceToSqr(h) < 9) {
-                                m.swing(net.minecraft.world.InteractionHand.MAIN_HAND);
-                                c.hurt(h, 6);
-                                c.spray(middle(h), UP.scale(0.1), 1, 5, 0.25, 20, 0xFF6A6A);
-                            }
-                            return true;
-                        });
-                    }
-                }
+                // it stings, but it's the others who should finish it
+                LivingEntity h = l.get(0);
+                c.hurt(h, h instanceof Titan ? 30 : Math.min(14, h.getHealth() * 0.4 / c.might));
+                hate(c, h, 300);
             });
         }),
         Power.of("cast", 19, 16, 240, c -> {

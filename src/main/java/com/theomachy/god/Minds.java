@@ -84,13 +84,6 @@ public final class Minds {
         return m instanceof Titan || h != null && h.how == How.SPITE && foe.getUUID().equals(h.foe);
     }
 
-    static void release(Mob m, LivingEntity foe) {
-        Hold h = HELD.get(m.getUUID());
-        if (h != null && foe.getUUID().equals(h.foe)) {
-            HELD.remove(m.getUUID());
-        }
-    }
-
     /** It forgets whom it was after, and doesn't think of anyone else for a while. */
     static void lose(Cast c, LivingEntity e, int ticks) {
         if (e instanceof Mob m) {

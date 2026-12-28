@@ -426,13 +426,20 @@ final class PowersTwo {
                         worst = o;
                     }
                 }
-                if (worst != null) {
+                if (worst == null) {
+                    // there's nobody left to turn on
+                    Minds.lose(c, m, ticks);
+                } else {
                     LivingEntity w = worst;
                     Minds.spite(c, m, w, ticks);
                     // even the ones that don't know how to fight
                     c.act(ticks, t -> {
-                        if (!m.isAlive() || !w.isAlive() || !Minds.spites(m, w)) {
-                            Minds.release(m, w);
+                        if (!m.isAlive() || !Minds.spites(m, w)) {
+                            return false;
+                        }
+                        if (!w.isAlive()) {
+                            // that one's done for: the next
+                            turn(c, List.of(m), ticks - t);
                             return false;
                         }
                         Minds.watch(m);
