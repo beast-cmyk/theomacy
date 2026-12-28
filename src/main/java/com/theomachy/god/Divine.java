@@ -40,7 +40,10 @@ public final class Divine {
     public int faith;
     public final int[] wait = new int[5];
     // ticks left of each state a power can leave them in
-    public int rage, veil, ward, haste, revive, busy, noFall, mirror, bear, foresight, luck, dipped, deathless;
+    public int rage, veil, ward, haste, revive, busy, noFall, mirror, bear, foresight, luck, dipped, deathless, fluid, guise, echo;
+    /** The last power they used as anybody but Memory, for Memory to use again. */
+    public God learned;
+    public int knack;
     /** What using a power again does while it's still going on, if it does something else then. */
     private final Runnable[] second = new Runnable[5];
     /** How many blows in a row. */
@@ -124,7 +127,7 @@ public final class Divine {
             return;
         }
         this.god = g;
-        this.rage = this.veil = this.ward = this.haste = this.busy = this.mirror = this.bear = this.foresight = this.luck = this.dipped = this.deathless = this.combo = 0;
+        this.rage = this.veil = this.ward = this.haste = this.busy = this.mirror = this.bear = this.foresight = this.luck = this.dipped = this.deathless = this.fluid = this.guise = this.combo = 0;
         java.util.Arrays.fill(this.second, null);
         if (this.giant) {
             size(false);
@@ -166,7 +169,7 @@ public final class Divine {
         // somewhere else, or someone else: there's no going back to before that
         java.util.Arrays.fill(this.past, null);
         java.util.Arrays.fill(this.second, null);
-        boolean strong = this.god == God.HERACLES || this.god == God.ARES || this.god == God.HEPHAESTUS || this.god == God.ZEUS || this.god != null && this.god.titan(), big = this.giant;
+        boolean strong = this.god == God.KRATOS || this.god == God.ENYO || this.god == God.HERACLES || this.god == God.ARES || this.god == God.HEPHAESTUS || this.god == God.ZEUS || this.god != null && this.god.titan(), big = this.giant;
         set(Attributes.MAX_HEALTH, big ? 140 : strong ? 60 : 40, AttributeModifier.Operation.ADDITION);
         set(Attributes.ATTACK_DAMAGE, big ? 34 : strong ? 14 : 9, AttributeModifier.Operation.ADDITION);
         set(Attributes.KNOCKBACK_RESISTANCE, 0.8, AttributeModifier.Operation.ADDITION);
@@ -231,6 +234,9 @@ public final class Divine {
         this.luck = Math.max(0, this.luck - 1);
         this.dipped = Math.max(0, this.dipped - 1);
         this.deathless = Math.max(0, this.deathless - 1);
+        this.fluid = Math.max(0, this.fluid - 1);
+        this.guise = Math.max(0, this.guise - 1);
+        this.echo = Math.max(0, this.echo - 1);
         if (this.giant) {
             walk();
         }
@@ -282,23 +288,25 @@ public final class Divine {
             this.p.getFoodData().eat(1, 0.5f);
         }
         switch (this.god) {
-            case POSEIDON, OCEANUS, TRITON -> {
+            case POSEIDON, OCEANUS, TRITON, PROTEUS -> {
                 this.p.addEffect(new MobEffectInstance(MobEffects.CONDUIT_POWER, 60, 0, true, false, false));
                 this.p.addEffect(new MobEffectInstance(MobEffects.DOLPHINS_GRACE, 60, 0, true, false, false));
                 if (this.p.isInWater()) {
                     this.p.heal(2);
                 }
             }
-            case HADES, HEPHAESTUS, HESTIA, APOLLO, ARES, TYPHON, TARTARUS, HELIOS, PROMETHEUS, HYPERION -> this.p.addEffect(new MobEffectInstance(MobEffects.FIRE_RESISTANCE, 60, 0, true, false, false));
-            case EREBUS, MORPHEUS, CHARON, PHOBOS, FURIES, ARTEMIS, NYX, HECATE, THANATOS, OURANOS, HYPNOS, SELENE, PERSEPHONE, NEMESIS, ERIS -> this.p.addEffect(new MobEffectInstance(MobEffects.NIGHT_VISION, 320, 0, true, false, false));
+            case ENYO, EOS, HADES, HEPHAESTUS, HESTIA, APOLLO, ARES, TYPHON, TARTARUS, HELIOS, PROMETHEUS, HYPERION -> this.p.addEffect(new MobEffectInstance(MobEffects.FIRE_RESISTANCE, 60, 0, true, false, false));
+            case ANANKE, CIRCE, THEMIS, EREBUS, MORPHEUS, CHARON, PHOBOS, FURIES, ARTEMIS, NYX, HECATE, THANATOS, OURANOS, HYPNOS, SELENE, PERSEPHONE, NEMESIS, ERIS -> this.p.addEffect(new MobEffectInstance(MobEffects.NIGHT_VISION, 320, 0, true, false, false));
             case GAIA -> {
                 if (this.p.onGround()) {
                     this.p.heal(1.5f);
                 }
             }
-            case TYCHE -> this.p.addEffect(new MobEffectInstance(MobEffects.LUCK, 60, 1, true, false, false));
+            case PLUTUS, TYCHE -> this.p.addEffect(new MobEffectInstance(MobEffects.LUCK, 60, 1, true, false, false));
+            // whoever has lasted this long lasts
+            case GERAS -> this.p.addEffect(new MobEffectInstance(MobEffects.DAMAGE_RESISTANCE, 60, 0, true, false, false));
             case PAN -> this.p.addEffect(new MobEffectInstance(MobEffects.JUMP, 60, 1, true, false, false));
-            case ASCLEPIUS, EROS, IRIS -> this.p.addEffect(new MobEffectInstance(MobEffects.REGENERATION, 60, 0, true, false, false));
+            case MNEMOSYNE, ASCLEPIUS, EROS, IRIS -> this.p.addEffect(new MobEffectInstance(MobEffects.REGENERATION, 60, 0, true, false, false));
             case BOREAS -> this.p.setTicksFrozen(0);
             case WINDS, AEOLUS, NIKE -> this.p.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SPEED, 60, 1, true, false, false));
             default -> {
@@ -402,19 +410,26 @@ public final class Divine {
 
     // --- powers that are used twice ------------------------------------------------------------------------------------------
 
+    /** Memory uses everyone else's powers with the same key, whichever of theirs it was. */
+    private int mine(int slot) {
+        return this.god == God.MNEMOSYNE ? 2 : slot;
+    }
+
     /** Until it's done, using this power again does that instead: at once, and for nothing. */
     void again(int slot, Runnable what) {
+        slot = mine(slot);
         this.second[slot] = what;
         this.wait[slot] = 6;
     }
 
     /** Whether it's still going on, and hasn't been begun again since. */
     boolean waiting(int slot, Runnable what) {
-        return this.second[slot] == what;
+        return this.second[mine(slot)] == what;
     }
 
     /** It's over: now it has to be waited for like any other. */
     void done(int slot, Runnable what) {
+        slot = mine(slot);
         if (this.second[slot] == what) {
             this.second[slot] = null;
             this.wait[slot] = Math.max(8, (int) (Powers.of(this.god)[slot].again() * Conf.WAIT.get()));
@@ -462,8 +477,27 @@ public final class Divine {
             if (this.p.isAlive() && this.god == as) {
                 w.use().go(new Cast(this.p, as));
                 Myth.witnessed(this.p, slot);
+                if (as != God.MNEMOSYNE) {
+                    this.learned = as;
+                    this.knack = slot;
+                }
+                if (this.echo > 0 && slot != 4 && !(as == God.MNEMOSYNE && slot == 3)) {
+                    Act.later(this.p.serverLevel(), this.p, 26, () -> repeat(as, slot, w));
+                }
             }
         });
         Net.to(this.p, message());
+    }
+
+    /** What they did a moment ago happens again, by itself. Not if there's more of it still to come: that would be cut short. */
+    private void repeat(God as, int slot, Power w) {
+        if (!this.p.isAlive() || this.god != as || this.second[mine(slot)] != null) {
+            return;
+        }
+        Vec3 at = this.p.position();
+        Fx.GHOST.at(this.p.serverLevel(), at, Vec3.ZERO, 1, 30, God.MNEMOSYNE.light, 0, this.p.getId());
+        Fx.MIRRORS.at(this.p.serverLevel(), at, Vec3.ZERO, 2.2, 22, God.MNEMOSYNE.light, 0, 5);
+        this.p.level().playSound(null, this.p.blockPosition(), SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.PLAYERS, 3, 1.4f);
+        w.use().go(new Cast(this.p, as));
     }
 }

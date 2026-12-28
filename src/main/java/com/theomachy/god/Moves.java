@@ -16,7 +16,12 @@ import java.util.function.Consumer;
 public final class Moves {
     // the giant things that can be shown (Fx.PROP): the number, and how it moves in hundreds
     static final int THUNDERBOLT = 0, TRIDENT = 1, BIDENT = 2, SPEAR = 3, HAMMER = 4, SWORD = 5, ARROW = 6, HAND = 7, EYE = 8, SCYTHE = 9, SHIELD = 10, BOULDER = 11, MOON = 12, THYRSUS = 13, FEATHER = 14, GATE = 15, HOURGLASS = 16, REAPER = 17, SUNSPEAR = 18, POMEGRANATE = 19, APPLE = 20, HEART = 21, TROPHY = 22,
-            WHEEL = 23, ICICLE = 24, CRESCENT = 25, COIN = 26, DIE = 27, GLOBE = 28, HARPE = 29, FOOT = 30, FIST = 31, TORCH = 32, CLUB = 33, OAR = 34, LANTERN = 35, STAFF = 36, CONCH = 37;
+            WHEEL = 23, ICICLE = 24, CRESCENT = 25, COIN = 26, DIE = 27, GLOBE = 28, HARPE = 29, FOOT = 30, FIST = 31, TORCH = 32, CLUB = 33, OAR = 34, LANTERN = 35, STAFF = 36, CONCH = 37, CANE = 38, FLASK = 39, CHEST = 40, SHARD = 41, NAIL = 42, CRAG = 43, BOBBIN = 44, STONE = 45;
+    // the shapes someone can go about in (Fx.FORM), and the first two are also what can be set on somebody (Fx.PACK); from KIND on it's a kind of creature, by its number
+    static final int LION = 0, BOAR = 1, SNAKE = 2, WATER = 3, TREE = 4, BLAZE = 5;
+    public static final int KIND = 100;
+    // what stands behind an army (Fx.ENGINE)
+    static final int RAM = 0, CATAPULT = 1, TOWER = 2;
     // and those that leap (Fx.LEAP)
     static final int WHALE = 0, SHARK = 1, BOAT = 2, FURY = 3;
     static final int FLY = 0, FALL = 100, RISE = 200, SWING = 300, SPIN = 400, HOLD = 500, ROLL = 600;

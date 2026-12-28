@@ -126,7 +126,7 @@ public final class Minds {
 
     /** Whether this one may go for that one. */
     public static boolean may(Mob m, LivingEntity to) {
-        if (to instanceof ServerPlayer p && Divine.of(p).veil > 0) {
+        if (to instanceof ServerPlayer p && (Divine.of(p).veil > 0 || Divine.of(p).guise > 0)) {
             return false;
         }
         // whoever follows the same god is a friend

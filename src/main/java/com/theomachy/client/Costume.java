@@ -88,6 +88,15 @@ public final class Costume extends PlayerItemInHandLayer<AbstractClientPlayer, P
             case CHARON -> new Held("oar", 0.95f, 0);
             case STYX -> new Held("jug", 0.9f, 4);
             case ASCLEPIUS -> new Held("snakestaff", 0.92f, 0);
+            case PROTEUS -> new Held("sealstaff", 0.92f, 0);
+            case ANANKE -> new Held("bobbin", 0.85f, 1);
+            case GERAS -> new Held("oldstick", 0.92f, 0);
+            case CIRCE -> new Held("wand", 0.85f, 1);
+            case ENYO -> new Held("sword", 0.76f, 1);
+            case THEMIS -> new Held("sword", 0.74f, 1);
+            case MNEMOSYNE -> new Held("shard", 0.62f, 1);
+            case PLUTUS -> new Held("goldstaff", 0.92f, 0);
+            case KRATOS -> new Held("maul", 0.9f, 1);
             default -> null;
         };
     }
@@ -104,6 +113,13 @@ public final class Costume extends PlayerItemInHandLayer<AbstractClientPlayer, P
             case PHOBOS -> new Held("fearshield", 0.8f, 3);
             case CHARON -> new Held("handlamp", 0.9f, 4);
             case WINDS -> new Held("windhorn", 0.95f, 4);
+            case CIRCE -> new Held("cup", 0.95f, 4);
+            case ENYO -> new Held("wartorch", 0.8f, 1);
+            case THEMIS -> new Held("balance", 0.9f, 4);
+            case MNEMOSYNE -> new Held("scroll", 0.8f, 4);
+            case EOS -> new Held("ewer", 0.95f, 4);
+            case PLUTUS -> new Held("purse", 0.9f, 4);
+            case KRATOS -> new Held("shackles", 0.85f, 4);
             case ATHENA, ARES -> new Held("shield", 0.82f, 3);
             case DIONYSUS -> new Held("cup", 0.95f, 4);
             case HECATE -> new Held("witchtorch", 0.75f, 1);

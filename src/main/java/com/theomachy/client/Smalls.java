@@ -17,7 +17,7 @@ import java.util.Map;
 /** Creatures that have been made small, as they're seen. */
 @Mod.EventBusSubscriber(modid = Theomachy.ID, value = Dist.CLIENT)
 public final class Smalls {
-    private record One(float size, long from, long until) {
+    private record One(float size, long from, long until, boolean swells) {
     }
 
     private static final Map<Integer, One> ALL = new HashMap<>();
@@ -35,10 +35,19 @@ public final class Smalls {
         long now = mc.level.getGameTime();
         ALL.values().removeIf(o -> o.until + 20 < now);
         One was = ALL.get(id);
-        ALL.put(id, new One(size, was != null && was.until > now ? was.from : now, now + ticks));
+        ALL.put(id, new One(size, was != null && was.until > now ? was.from : now, now + ticks, false));
         Entity e = mc.level.getEntity(id);
         if (e != null) {
             e.refreshDimensions();
+        }
+    }
+
+    /** Bigger and bigger, all through that time, and then it's over at once. */
+    public static void swell(int id, float size, int ticks) {
+        shrink(id, size, ticks);
+        One o = ALL.get(id);
+        if (o != null) {
+            ALL.put(id, new One(size, o.from, o.until, true));
         }
     }
 
@@ -48,6 +57,11 @@ public final class Smalls {
         if (o == null) {
             return 1;
         }
+        if (o.swells) {
+            float u = Math.min(1, Math.max(0, (e.level().getGameTime() + pt - o.from) / Math.max(1, o.until - o.from)));
+            // in gulps
+            return 1 + (o.size - 1) * (u * u * 0.6f + u * 0.4f) + 0.05f * net.minecraft.util.Mth.sin(u * 40) * u;
+        }
         float t = e.level().getGameTime() + pt, k = Math.min(1, Math.max(0, Math.min((t - o.from) / 9, (o.until - t) / 9)));
         return 1 + (o.size - 1) * k * k * (3 - 2 * k);
     }
@@ -56,7 +70,7 @@ public final class Smalls {
     public static void body(EntityEvent.Size e) {
         if (e.getEntity() instanceof Mob m && m.level().isClientSide && m.level() == level) {
             One o = ALL.get(m.getId());
-            if (o != null && o.until > m.level().getGameTime()) {
+            if (o != null && !o.swells && o.until > m.level().getGameTime()) {
                 e.setNewSize(e.getNewSize().scale(o.size));
                 e.setNewEyeHeight(e.getNewEyeHeight() * o.size);
             }

@@ -46,6 +46,7 @@ public final class Keys {
             return;
         }
         Smalls.tick();
+        Guises.tick();
         while (MENU.consumeClick()) {
             if (mc.screen == null) {
                 mc.setScreen(new GodScreen());

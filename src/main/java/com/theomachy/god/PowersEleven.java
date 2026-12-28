@@ -874,7 +874,7 @@ public final class PowersEleven {
         }
         for (ServerPlayer p : l.players()) {
             Divine d = Divine.of(p);
-            if (d.deathless <= 0 || d.god() != God.ASCLEPIUS || p.distanceTo(e) > 48 || p.isDeadOrDying() && p != e) {
+            if (d.deathless <= 0 || d.god() != God.ASCLEPIUS && d.god() != God.MNEMOSYNE || p.distanceTo(e) > 48 || p.isDeadOrDying() && p != e) {
                 continue;
             }
             Cast c = new Cast(p, God.ASCLEPIUS);

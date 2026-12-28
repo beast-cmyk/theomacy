@@ -33,8 +33,8 @@ final class Things {
     static final ResourceLocation TEXTURE = new ResourceLocation(Theomachy.ID, "textures/entity/things.png"), BARK = new ResourceLocation(Theomachy.ID, "textures/entity/bark.png");
     // by number: see Moves
     private static final String[] NAMES = { "thunderbolt", "trident", "bident", "spear", "hammer", "sword", "arrow", "hand", "eye", "scythe", "shield", "boulder", "moon", "thyrsus", "feather", "gate", "hourglass", "reaper", "sunspear",
-            "pomegranate", "apple", "heart", "trophy", "greatwheel", "icicle", "crescent", "coin", "die", "globe", "harpe", "foot", "fist", "torch", "club", "oar", "lantern", "staffgreat", "conch" };
-    private static final int THUNDERBOLT = 0, EYE = 8, SHIELD = 10, BOULDER = 11, MOON = 12, FEATHER = 14, HAND = 7, GATE = 15, HOURGLASS = 16, APPLE = 20, HEART = 21, WHEEL = 23, CRESCENT = 25, COIN = 26, DIE = 27, GLOBE = 28, FOOT = 30, FIST = 31;
+            "pomegranate", "apple", "heart", "trophy", "greatwheel", "icicle", "crescent", "coin", "die", "globe", "harpe", "foot", "fist", "torch", "club", "oar", "lantern", "staffgreat", "conch", "cane", "flask", "chest", "shard", "nail", "crag", "bobbin", "juror" };
+    private static final int THUNDERBOLT = 0, EYE = 8, SHIELD = 10, BOULDER = 11, MOON = 12, FEATHER = 14, HAND = 7, GATE = 15, HOURGLASS = 16, APPLE = 20, HEART = 21, WHEEL = 23, CRESCENT = 25, COIN = 26, DIE = 27, GLOBE = 28, FOOT = 30, FIST = 31, CANE = 38, CHEST = 40, CRAG = 43, JUROR = 45;
 
     private static Quaternionf turn(Vec3 up) {
         return new Quaternionf().rotationTo(new Vector3f(0, 1, 0), new Vector3f((float) up.x, (float) up.y, (float) up.z));
@@ -74,7 +74,7 @@ final class Things {
 
         /** Things with nothing magic about them but their size: they don't glow, and leave no light behind them. */
         private boolean plain() {
-            return this.what == BOULDER || this.what == FOOT || this.what == FIST || this.what == WHEEL || this.what == DIE || this.what == GLOBE;
+            return this.what == BOULDER || this.what == FOOT || this.what == FIST || this.what == WHEEL || this.what == DIE || this.what == GLOBE || this.what == CANE || this.what == CHEST || this.what == CRAG || this.what == JUROR;
         }
 
         /** How far the middle of it is off the ground when it rolls. */
@@ -247,7 +247,8 @@ final class Things {
                     }
                 }
                 default -> {
-                    poses.mulPose(Axis.YP.rotation(this.m.seed() % 7));
+                    // these look where they're told to
+                    poses.mulPose(Axis.YP.rotation(this.what == CRAG || this.what == JUROR ? this.m.c1() * Mth.DEG_TO_RAD : this.m.seed() % 7));
                     if (this.what == HOURGLASS) {
                         // it's turned over, and the sand runs the other way
                         poses.mulPose(Axis.ZP.rotation(Mth.PI * ease(Mth.clamp((t - 12) / 26, 0, 1))));

@@ -175,6 +175,13 @@ public final class Events {
                 if (e.getSource().getEntity() instanceof LivingEntity by && by != p && by.distanceTo(p) < 8) {
                     by.hurt(p.damageSources().thorns(p), e.getAmount() * 0.6f);
                 }
+            } else if (d.god() != null && d.fluid > 0) {
+                // it goes straight through him, and gets wet
+                e.setCanceled(true);
+                if (p.tickCount % 3 == 0) {
+                    Fx.SPRAY.at(p.serverLevel(), p.position().add(0, 1.1, 0), new Vec3(0, 0.16, 0), 0.4, 26, 0xB8FFE8, 14, 2);
+                    p.level().playSound(null, p.blockPosition(), SoundEvents.PLAYER_SPLASH, SoundSource.PLAYERS, 1.2f, 1.4f);
+                }
             } else if (d.god() != null && d.bear > 0) {
                 // he bears it, and remembers
                 d.borne += e.getAmount();
@@ -210,7 +217,7 @@ public final class Events {
                 e.setCanceled(true);
                 Fx.SPRAY.at(p.serverLevel(), p.position().add(0, 1.4, 0), new Vec3(0, 0.2, 0), 0.4, 34, 0xFFE27A, 14, 13);
                 p.level().playSound(null, p.blockPosition(), SoundEvents.NOTE_BLOCK_BELL.value(), SoundSource.PLAYERS, 1, 1.6f);
-            } else if ((d.god() == God.POSEIDON || d.god() == God.OCEANUS || d.god() == God.TRITON) && e.getSource().is(DamageTypeTags.IS_DROWNING) || d.god() == God.BOREAS && e.getSource().is(DamageTypeTags.IS_FREEZING) || d.god() == God.ZEUS && e.getSource().is(DamageTypeTags.IS_LIGHTNING)) {
+            } else if ((d.god() == God.POSEIDON || d.god() == God.OCEANUS || d.god() == God.TRITON || d.god() == God.PROTEUS) && e.getSource().is(DamageTypeTags.IS_DROWNING) || d.god() == God.BOREAS && e.getSource().is(DamageTypeTags.IS_FREEZING) || d.god() == God.ZEUS && e.getSource().is(DamageTypeTags.IS_LIGHTNING)) {
                 e.setCanceled(true);
             }
         }
@@ -264,7 +271,7 @@ public final class Events {
         }
         if (e.getEntity() instanceof ServerPlayer p) {
             Divine d = Divine.of(p);
-            if (d.revive > 0 && d.god() == God.HESTIA && !e.getSource().is(DamageTypeTags.BYPASSES_INVULNERABILITY)) {
+            if (d.revive > 0 && (d.god() == God.HESTIA || d.god() == God.MNEMOSYNE) && !e.getSource().is(DamageTypeTags.BYPASSES_INVULNERABILITY)) {
                 // there was an ember left
                 e.setCanceled(true);
                 d.revive = 0;

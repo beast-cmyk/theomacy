@@ -146,6 +146,22 @@ public final class FxEngine {
             case DOOR -> new Legends.Door(m, l);
             case TINY -> new Legends.Tiny(m, l);
             case ROAD -> new Legends.Road(m, l);
+            case FORM -> new Elders.Form(m, l);
+            case PACK -> new Elders.Pack(m, l);
+            case GILD -> new Elders.Gild(m, l);
+            case BLOAT -> new Elders.Bloat(m, l);
+            case SPINDLE -> new Elders.Spindle(m, l);
+            case HOOP -> new Elders.Hoop(m, l);
+            case CAULDRON -> new Elders.Cauldron(m, l);
+            case FINGERS -> new Elders.Fingers(m, l);
+            case GATES -> new Elders.Gates(m, l);
+            case DAWN -> new Elders.Dawn(m, l);
+            case DEW -> new Elders.Dew(m, l);
+            case COINS -> new Elders.Coins(m, l);
+            case ENGINE -> new Elders.Engine(m, l);
+            case CLAP -> new Elders.Clap(m, l);
+            case MIRRORS -> new Elders.Mirrors(m, l);
+            case CLEFT -> new Elders.Cleft(m, l);
             default -> new Things.Spray(m, l);
         };
     }

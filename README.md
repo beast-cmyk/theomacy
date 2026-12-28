@@ -1,14 +1,15 @@
 # Theomachy: War of the Gods
 
-A mod for Minecraft Java 1.20.1 with Forge. Be any of fifty-one Greek gods, in your own skin and their robes.
+A mod for Minecraft Java 1.20.1 with Forge. Be any of sixty-one Greek gods, in your own skin and their robes.
 
 - **The Olympians and their kin:** Zeus, Poseidon, Hades, Hera, Demeter, Athena, Apollo, Artemis, Ares, Aphrodite, Hephaestus,
   Hermes, Dionysus and Hestia
 - **The older gods:** Nyx, Chronos, Hecate, Thanatos, Typhon, Gaia, Ouranos, Tartarus, Helios and Aeolus
 - **The younger ones:** Persephone, Eros, Nike, Nemesis, Eris, Hypnos, Pan, Selene, Boreas, Iris and Tyche
 - **The Titans:** Kronos, Atlas, Prometheus, Hyperion and Oceanus. They can grow to Titan size.
-- **New in 1.3.0:** Heracles, the Furies, the Fates, Phobos and Deimos, Erebus, Triton, Morpheus, Charon, Styx, the Three Winds
+- **The nearly forgotten:** Heracles, the Furies, the Fates, Phobos and Deimos, Erebus, Triton, Morpheus, Charon, Styx, the Three Winds
   (Zephyrus, Notus and Eurus) and Asclepius
+- **New in 1.4.0:** Proteus, Ananke, Geras, Circe, Enyo, Themis, Mnemosyne, Eos, Plutus, and Kratos with his sister Bia
 
 ## What you need
 
@@ -46,6 +47,16 @@ A few powers do more than one thing:
 - Hypnos: whoever is asleep is hurt three times as much
 - Powers you use twice: Heracles' Wrestle and the Winds' Kites (use it again to throw them), Morpheus' Horn and Ivory (the second
   door), Charon's Lantern (let the souls out) and Triton's Horses of the Sea (get off)
+- And from 1.4.0: Proteus' Somebody Else (do what that creature does, as often as you like for twenty seconds), Plutus' Solid Gold
+  (break them open) and Bia's Hand (throw them)
+- Proteus: while he's another shape the camera steps back so that you can see it, and then returns
+- Proteus' Somebody Else: monsters take you for one of their own and leave you alone
+- Circe's animals turn back into who they were after eighteen seconds, or twenty-five from the cauldron, unless they're killed first
+- Themis' The Law: a different law each time: nobody may move, nobody may stand still, or keep away from each other
+- Geras: every blow makes them twenty years older. At eighty there's nothing left but dust
+- Mnemosyne's By Heart: be another god, use a power, become Mnemosyne, and you can use it again
+- Mnemosyne's Once More: ultimates don't repeat
+- Plutus' What the Earth Owes: brings up every ore within twenty blocks. Buried in It leaves the gold behind for you
 - Styx' Achilles: nothing hurts you except from behind
 - Styx' Sworn: mobs can still try to hit you. Whoever does is struck down, and the blow doesn't land
 - Asclepius' Get Up: brings back what has died within 48 blocks in the last minute and a half, to fight for you for a minute

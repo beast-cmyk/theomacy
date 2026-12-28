@@ -86,6 +86,22 @@ record Style(Block wall, Block pillar, Block cap, Block step, Block stairs, Bloc
                     Blocks.POLISHED_BLACKSTONE, Blocks.BLUE_CARPET, true);
             case WINDS -> marble(Blocks.OXIDIZED_CUT_COPPER_SLAB, Blocks.OXIDIZED_CUT_COPPER, Blocks.LIGHT_BLUE_TERRACOTTA, Blocks.LIME_CARPET);
             case ASCLEPIUS -> marble(Blocks.CUT_COPPER_SLAB, Blocks.EMERALD_BLOCK, Blocks.GREEN_TERRACOTTA, Blocks.GREEN_CARPET);
+            case PROTEUS -> new Style(Blocks.DARK_PRISMARINE, Blocks.QUARTZ_PILLAR, Blocks.CHISELED_QUARTZ_BLOCK, Blocks.PRISMARINE, Blocks.PRISMARINE_STAIRS, Blocks.DARK_PRISMARINE_SLAB, Blocks.DARK_PRISMARINE, Blocks.CYAN_TERRACOTTA, Blocks.SEA_LANTERN, Blocks.DARK_PRISMARINE,
+                    Blocks.CYAN_CARPET, false);
+            case ANANKE -> new Style(Blocks.CALCITE, Blocks.PURPUR_PILLAR, Blocks.CHISELED_QUARTZ_BLOCK, Blocks.QUARTZ_BRICKS, Blocks.QUARTZ_STAIRS, Blocks.PURPUR_SLAB, Blocks.PURPUR_BLOCK, Blocks.PURPLE_TERRACOTTA, Blocks.GOLD_BLOCK, Blocks.PURPUR_BLOCK,
+                    Blocks.PURPLE_CARPET, true);
+            case GERAS -> new Style(Blocks.CRACKED_STONE_BRICKS, Blocks.QUARTZ_PILLAR, Blocks.CHISELED_STONE_BRICKS, Blocks.MOSSY_COBBLESTONE, Blocks.MOSSY_STONE_BRICK_STAIRS, Blocks.MOSSY_COBBLESTONE_SLAB, Blocks.MOSSY_COBBLESTONE, Blocks.LIGHT_GRAY_TERRACOTTA, Blocks.OXIDIZED_COPPER, Blocks.CRACKED_STONE_BRICKS,
+                    Blocks.LIGHT_GRAY_CARPET, false);
+            case CIRCE -> new Style(Blocks.SMOOTH_SANDSTONE, Blocks.STRIPPED_CHERRY_LOG, Blocks.CHISELED_SANDSTONE, Blocks.CUT_SANDSTONE, Blocks.SANDSTONE_STAIRS, Blocks.PURPUR_SLAB, Blocks.PURPUR_BLOCK, Blocks.MAGENTA_TERRACOTTA, Blocks.GOLD_BLOCK, Blocks.CUT_SANDSTONE,
+                    Blocks.MAGENTA_CARPET, false);
+            case ENYO -> new Style(Blocks.RED_NETHER_BRICKS, Blocks.POLISHED_BASALT, Blocks.CHISELED_NETHER_BRICKS, Blocks.POLISHED_BLACKSTONE, Blocks.POLISHED_BLACKSTONE_STAIRS, Blocks.NETHER_BRICK_SLAB, Blocks.NETHER_BRICKS, Blocks.ORANGE_TERRACOTTA, Blocks.IRON_BLOCK, Blocks.POLISHED_BLACKSTONE,
+                    Blocks.ORANGE_CARPET, false);
+            case THEMIS -> marble(Blocks.SMOOTH_SANDSTONE_SLAB, Blocks.GOLD_BLOCK, Blocks.WHITE_TERRACOTTA, Blocks.WHITE_CARPET);
+            case MNEMOSYNE -> marble(Blocks.DARK_PRISMARINE_SLAB, Blocks.LAPIS_BLOCK, Blocks.LIGHT_BLUE_TERRACOTTA, Blocks.BLUE_CARPET);
+            case EOS -> marble(Blocks.CHERRY_SLAB, Blocks.CHERRY_PLANKS, Blocks.PINK_TERRACOTTA, Blocks.ORANGE_CARPET);
+            case PLUTUS -> marble(Blocks.CUT_COPPER_SLAB, Blocks.GOLD_BLOCK, Blocks.YELLOW_TERRACOTTA, Blocks.YELLOW_CARPET);
+            case KRATOS -> new Style(Blocks.POLISHED_ANDESITE, Blocks.POLISHED_BASALT, Blocks.CHISELED_STONE_BRICKS, Blocks.STONE_BRICKS, Blocks.STONE_BRICK_STAIRS, Blocks.WAXED_EXPOSED_CUT_COPPER_SLAB, Blocks.WAXED_EXPOSED_CUT_COPPER, Blocks.BROWN_TERRACOTTA, Blocks.IRON_BLOCK, Blocks.POLISHED_ANDESITE,
+                    Blocks.BROWN_CARPET, false);
         };
     }
 

@@ -123,7 +123,39 @@ public enum Fx {
     /** entity x is this much smaller for as long as this */
     TINY,
     /** a road of wind through the air from a to b: size how wide */
-    ROAD;
+    ROAD,
+    /** entity x goes about in another shape, second colour which (see Moves): size scale. A new one takes the place of the last */
+    FORM,
+    /** a beast, second colour which, runs from a to b, and for the last 40 ticks it's on top of entity x: size scale */
+    PACK,
+    /** entity x turned to solid metal of this colour, as they stood */
+    GILD,
+    /** entity x swells up, slowly, to this many times its size */
+    BLOAT,
+    /** the spindle that the world turns on, standing at a, with rings about it that go round by turns this way and that: size how high, x the tick the rings begin to close at */
+    SPINDLE,
+    /** a curtain of threads hung in a ring round a, b.y high: size radius */
+    HOOP,
+    /** a cauldron at a, with a ladle going round in it, that boils over at tick x: size radius */
+    CAULDRON,
+    /** five rays of light from the hand of entity x, spread like fingers: size how long */
+    FINGERS,
+    /** a pair of gates standing at a, facing along b, that are open by tick x and let the light out: size how high */
+    GATES,
+    /** the first light of the day going over the land from a along b, with her horses in front: size half as wide as it is, second colour high */
+    DAWN,
+    /** drops hanging in the air round a, that all catch the light at the end: size radius, x how many */
+    DEW,
+    /** x coins from a along b, size how widely; or, if second colour isn't 0, falling out of the sky over a, b.y up, all through its life, size radius */
+    COINS,
+    /** something to bring a wall down with, x which (see Moves), standing at a, facing along b, that goes off at tick second colour: size scale */
+    ENGINE,
+    /** two hands at a, b to either side of it, that come together at tick x: size scale */
+    CLAP,
+    /** x panes of glass standing in a ring round a, or going about with entity c2, with something that happened once in each: size radius */
+    MIRRORS,
+    /** the ground cut clean through from a to b, and light coming up out of it: size how wide */
+    CLEFT;
 
     /** How fast the blades of darkness go round, in a tick. */
     public static final double SPIN = 0.055;

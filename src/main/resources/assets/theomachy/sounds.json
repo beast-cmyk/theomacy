@@ -115,5 +115,23 @@
     "stream": false
    }
   ]
+ },
+ "crow": {
+  "sounds": [
+   {
+    "name": "theomachy:crow",
+    "attenuation_distance": 64,
+    "stream": false
+   }
+  ]
+ },
+ "coins": {
+  "sounds": [
+   {
+    "name": "theomachy:coins",
+    "attenuation_distance": 24,
+    "stream": false
+   }
+  ]
  }
 }
