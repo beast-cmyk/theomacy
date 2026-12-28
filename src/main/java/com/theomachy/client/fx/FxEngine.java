@@ -132,6 +132,20 @@ public final class FxEngine {
             case FORTUNE -> new Marvels.Fortune(m, l);
             case HERD -> new Marvels.Herd(m, l);
             case BUBBLE -> new Marvels.Bubble(m, l);
+            case THREAD -> new Legends.Thread(m, l);
+            case LEAP -> new Legends.Leap(m, l);
+            case FIN -> new Legends.Fin(m, l);
+            case SHEARS -> new Legends.Shears(m, l);
+            case FACE -> new Legends.Face(m, l);
+            case RIVER -> new Legends.River(m, l);
+            case FRONT -> new Legends.Front(m, l);
+            case UMBRA -> new Legends.Umbra(m, l);
+            case SPOKES -> new Legends.Spokes(m, l);
+            case SONIC -> new Legends.Sonic(m, l);
+            case SURF -> new Legends.Surf(m, l);
+            case DOOR -> new Legends.Door(m, l);
+            case TINY -> new Legends.Tiny(m, l);
+            case ROAD -> new Legends.Road(m, l);
             default -> new Things.Spray(m, l);
         };
     }

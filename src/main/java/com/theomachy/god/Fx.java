@@ -95,7 +95,38 @@ public enum Fx {
     /** x stags running from a along b: size how big */
     HERD,
     /** a ball of water round entity x: size radius */
-    BUBBLE;
+    BUBBLE,
+    /** a glowing thread from entity x, or a, to entity c2, or b if that's 0. If c2 is -1 it goes b.y straight up and gets shorter until it's gone; -2, it stays that long: size how thick */
+    THREAD,
+    /** something that goes from a to b in one leap, nose first, x which (0 whale 1 shark 2 boat 3 fury), second colour how high in tenths: size scale */
+    LEAP,
+    /** a fin that cuts through the ground from a to b: size scale */
+    FIN,
+    /** great shears over a, across b, that close at tick x: size how long */
+    SHEARS,
+    /** a face at a that looks along b, opens its mouth and bites at tick x: size how big */
+    FACE,
+    /** dark water running over the ground from a to b, size wide. If x isn't 0 it's a ring round a instead, x across at first and b.x at last (both in tenths), going up by b.y */
+    RIVER,
+    /** a wall that rolls over the land from a along b, second colour high: size half as wide as it is */
+    FRONT,
+    /** entity x's own shadow, stood up and fighting it; or, if the size is over 1.5, a black cloud that big about them */
+    UMBRA,
+    /** second colour blades of darkness going round on the ground about entity x, or a: size how long, b.x where they begin */
+    SPOKES,
+    /** rings of sound from a along b: size how wide at the far end */
+    SONIC,
+    /** a wave with entity x on it, drawn by horses of the sea: size how wide */
+    SURF,
+    /** a door standing at a, facing along b, x 0 of horn 1 of ivory: size how high */
+    DOOR,
+    /** entity x is this much smaller for as long as this */
+    TINY,
+    /** a road of wind through the air from a to b: size how wide */
+    ROAD;
+
+    /** How fast the blades of darkness go round, in a tick. */
+    public static final double SPIN = 0.055;
 
     public static final Fx[] ALL = values();
     /** Where the seven stars stand, from whoever they are over. */

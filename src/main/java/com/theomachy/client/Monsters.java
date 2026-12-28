@@ -125,6 +125,15 @@ final class Monsters<T extends LivingEntity & GeoEntity> extends GeoEntityRender
     }
 
     @Override
+    public void render(T e, float yaw, float pt, PoseStack poses, MultiBufferSource to, int light) {
+        float k = Smalls.size(e, pt);
+        poses.pushPose();
+        poses.scale(k, k, k);
+        super.render(e, yaw, pt, poses, to, light);
+        poses.popPose();
+    }
+
+    @Override
     protected float getDeathMaxRotation(T e) {
         // it falls by itself
         return 0;

@@ -177,7 +177,15 @@ final class PowersTwo {
                         c.give(e, MobEffects.ABSORPTION, 300, 1);
                     });
                     // monsters stop to listen
-                    c.foes(c.p.position(), 18).stream().filter(e -> e instanceof Enemy).forEach(e -> c.give(e, MobEffects.MOVEMENT_SLOWDOWN, 30, 6));
+                    c.foes(c.p.position(), 18).stream().filter(e -> e instanceof Enemy).forEach(e -> {
+                        c.give(e, MobEffects.MOVEMENT_SLOWDOWN, 30, 6);
+                        Minds.lose(c, e, 16);
+                    });
+                }
+                for (LivingEntity e : c.foes(c.p.position(), 18)) {
+                    if (e instanceof Enemy && e instanceof Mob m && !(e instanceof com.theomachy.entity.Titan)) {
+                        Minds.mute(m);
+                    }
                 }
                 return true;
             });

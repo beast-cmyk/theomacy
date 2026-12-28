@@ -17,7 +17,7 @@ import java.util.List;
 
 /** Where you choose who to be. Every god can be looked at, in their own robes, before you become them. */
 public class GodScreen extends Screen {
-    private static final int CELL = 18, ACROSS = 10, DOWN = 4, WIDE = CELL * ACROSS, ROW = 19;
+    private static final int CELL = 15, ACROSS = 12, DOWN = 5, WIDE = CELL * ACROSS, ROW = 19;
     private God look;
     private Button become;
     private int left, top, side;
@@ -69,7 +69,7 @@ public class GodScreen extends Screen {
 
     /** Where the list of powers begins. */
     private int powers() {
-        return this.top + 14 + DOWN * CELL + 28;
+        return this.top + 14 + DOWN * CELL + 26;
     }
 
     private int power(double mx, double my) {
@@ -116,12 +116,12 @@ public class GodScreen extends Screen {
         int y = this.top + 14 + DOWN * CELL + 1;
         g.pose().pushPose();
         g.pose().translate(this.left, y, 0);
-        g.pose().scale(1.5f, 1.5f, 1);
+        g.pose().scale(1.35f, 1.35f, 1);
         g.drawString(this.font, this.look.title(), 0, 0, 0xFFFFFFFF, true);
         g.pose().popPose();
         List<FormattedCharSequence> about = this.font.split(this.look.about(), (int) (WIDE / 0.75f));
         g.pose().pushPose();
-        g.pose().translate(this.left, y + 14, 0);
+        g.pose().translate(this.left, y + 12, 0);
         g.pose().scale(0.75f, 0.75f, 1);
         for (int i = 0; i < Math.min(2, about.size()); i++) {
             g.drawString(this.font, about.get(i), 0, i * 9, 0xFFC8C0B0, true);

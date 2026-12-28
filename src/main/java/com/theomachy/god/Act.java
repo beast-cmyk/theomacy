@@ -43,6 +43,32 @@ public final class Act {
         });
     }
 
+    // what has to be put right again in the end, even if the world is closed before then
+    private static final List<Runnable> UNDO = new ArrayList<>();
+
+    /** Do this once, in a while, whatever happens to whoever it was that began it; or when the world is closed, if that's sooner. */
+    static void undo(ServerLevel level, int ticks, Runnable what) {
+        UNDO.add(what);
+        later(level, null, ticks, () -> {
+            if (UNDO.remove(what)) {
+                what.run();
+            }
+        });
+    }
+
+    /** The world is about to be closed. */
+    public static void tidy() {
+        List<Runnable> all = new ArrayList<>(UNDO);
+        UNDO.clear();
+        for (Runnable r : all) {
+            try {
+                r.run();
+            } catch (RuntimeException e) {
+                com.theomachy.Theomachy.LOG.error("Something a power did couldn't be undone", e);
+            }
+        }
+    }
+
     public static void tick() {
         ALL.addAll(NEW);
         NEW.clear();
@@ -63,5 +89,6 @@ public final class Act {
     public static void clear() {
         ALL.clear();
         NEW.clear();
+        UNDO.clear();
     }
 }

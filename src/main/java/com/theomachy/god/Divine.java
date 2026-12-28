@@ -40,7 +40,11 @@ public final class Divine {
     public int faith;
     public final int[] wait = new int[5];
     // ticks left of each state a power can leave them in
-    public int rage, veil, ward, haste, revive, busy, noFall, mirror, bear, foresight, luck;
+    public int rage, veil, ward, haste, revive, busy, noFall, mirror, bear, foresight, luck, dipped, deathless;
+    /** What using a power again does while it's still going on, if it does something else then. */
+    private final Runnable[] second = new Runnable[5];
+    /** How many blows in a row. */
+    public int combo;
     /** What Atlas has borne while he was bearing it. */
     public float borne;
     private boolean giant;
@@ -120,7 +124,8 @@ public final class Divine {
             return;
         }
         this.god = g;
-        this.rage = this.veil = this.ward = this.haste = this.busy = this.mirror = this.bear = this.foresight = this.luck = 0;
+        this.rage = this.veil = this.ward = this.haste = this.busy = this.mirror = this.bear = this.foresight = this.luck = this.dipped = this.deathless = this.combo = 0;
+        java.util.Arrays.fill(this.second, null);
         if (this.giant) {
             size(false);
         }
@@ -160,7 +165,8 @@ public final class Divine {
     public void apply() {
         // somewhere else, or someone else: there's no going back to before that
         java.util.Arrays.fill(this.past, null);
-        boolean strong = this.god == God.ARES || this.god == God.HEPHAESTUS || this.god == God.ZEUS || this.god != null && this.god.titan(), big = this.giant;
+        java.util.Arrays.fill(this.second, null);
+        boolean strong = this.god == God.HERACLES || this.god == God.ARES || this.god == God.HEPHAESTUS || this.god == God.ZEUS || this.god != null && this.god.titan(), big = this.giant;
         set(Attributes.MAX_HEALTH, big ? 140 : strong ? 60 : 40, AttributeModifier.Operation.ADDITION);
         set(Attributes.ATTACK_DAMAGE, big ? 34 : strong ? 14 : 9, AttributeModifier.Operation.ADDITION);
         set(Attributes.KNOCKBACK_RESISTANCE, 0.8, AttributeModifier.Operation.ADDITION);
@@ -223,6 +229,8 @@ public final class Divine {
         this.bear = Math.max(0, this.bear - 1);
         this.foresight = Math.max(0, this.foresight - 1);
         this.luck = Math.max(0, this.luck - 1);
+        this.dipped = Math.max(0, this.dipped - 1);
+        this.deathless = Math.max(0, this.deathless - 1);
         if (this.giant) {
             walk();
         }
@@ -274,7 +282,7 @@ public final class Divine {
             this.p.getFoodData().eat(1, 0.5f);
         }
         switch (this.god) {
-            case POSEIDON, OCEANUS -> {
+            case POSEIDON, OCEANUS, TRITON -> {
                 this.p.addEffect(new MobEffectInstance(MobEffects.CONDUIT_POWER, 60, 0, true, false, false));
                 this.p.addEffect(new MobEffectInstance(MobEffects.DOLPHINS_GRACE, 60, 0, true, false, false));
                 if (this.p.isInWater()) {
@@ -282,7 +290,7 @@ public final class Divine {
                 }
             }
             case HADES, HEPHAESTUS, HESTIA, APOLLO, ARES, TYPHON, TARTARUS, HELIOS, PROMETHEUS, HYPERION -> this.p.addEffect(new MobEffectInstance(MobEffects.FIRE_RESISTANCE, 60, 0, true, false, false));
-            case ARTEMIS, NYX, HECATE, THANATOS, OURANOS, HYPNOS, SELENE, PERSEPHONE, NEMESIS, ERIS -> this.p.addEffect(new MobEffectInstance(MobEffects.NIGHT_VISION, 320, 0, true, false, false));
+            case EREBUS, MORPHEUS, CHARON, PHOBOS, FURIES, ARTEMIS, NYX, HECATE, THANATOS, OURANOS, HYPNOS, SELENE, PERSEPHONE, NEMESIS, ERIS -> this.p.addEffect(new MobEffectInstance(MobEffects.NIGHT_VISION, 320, 0, true, false, false));
             case GAIA -> {
                 if (this.p.onGround()) {
                     this.p.heal(1.5f);
@@ -290,9 +298,9 @@ public final class Divine {
             }
             case TYCHE -> this.p.addEffect(new MobEffectInstance(MobEffects.LUCK, 60, 1, true, false, false));
             case PAN -> this.p.addEffect(new MobEffectInstance(MobEffects.JUMP, 60, 1, true, false, false));
-            case EROS, IRIS -> this.p.addEffect(new MobEffectInstance(MobEffects.REGENERATION, 60, 0, true, false, false));
+            case ASCLEPIUS, EROS, IRIS -> this.p.addEffect(new MobEffectInstance(MobEffects.REGENERATION, 60, 0, true, false, false));
             case BOREAS -> this.p.setTicksFrozen(0);
-            case AEOLUS, NIKE -> this.p.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SPEED, 60, 1, true, false, false));
+            case WINDS, AEOLUS, NIKE -> this.p.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SPEED, 60, 1, true, false, false));
             default -> {
             }
         }
@@ -392,6 +400,27 @@ public final class Divine {
         return new SyncMsg(this.p.getId(), this.god == null ? -1 : this.god.ordinal(), Math.max(0, this.flags), this.ichor, this.faith, this.wait.clone(), Myth.mode(this.p.serverLevel()));
     }
 
+    // --- powers that are used twice ------------------------------------------------------------------------------------------
+
+    /** Until it's done, using this power again does that instead: at once, and for nothing. */
+    void again(int slot, Runnable what) {
+        this.second[slot] = what;
+        this.wait[slot] = 6;
+    }
+
+    /** Whether it's still going on, and hasn't been begun again since. */
+    boolean waiting(int slot, Runnable what) {
+        return this.second[slot] == what;
+    }
+
+    /** It's over: now it has to be waited for like any other. */
+    void done(int slot, Runnable what) {
+        if (this.second[slot] == what) {
+            this.second[slot] = null;
+            this.wait[slot] = Math.max(8, (int) (Powers.of(this.god)[slot].again() * Conf.WAIT.get()));
+        }
+    }
+
     // --- using a power ---------------------------------------------------------------------------------------------------------
 
     public void use(int slot) {
@@ -400,6 +429,15 @@ public final class Divine {
         }
         Power w = Powers.of(this.god)[slot];
         if (this.wait[slot] > 0) {
+            return;
+        }
+        Runnable more = this.second[slot];
+        if (more != null) {
+            done(slot, more);
+            this.busy = 4;
+            Net.clip(this.p, w.clip());
+            more.run();
+            Net.to(this.p, message());
             return;
         }
         if (this.ichor < w.cost() && !Conf.FREE.get()) {

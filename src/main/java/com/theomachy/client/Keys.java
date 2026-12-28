@@ -45,6 +45,7 @@ public final class Keys {
         if (e.phase != TickEvent.Phase.END || mc.player == null || mc.level == null) {
             return;
         }
+        Smalls.tick();
         while (MENU.consumeClick()) {
             if (mc.screen == null) {
                 mc.setScreen(new GodScreen());

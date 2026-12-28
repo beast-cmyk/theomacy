@@ -409,6 +409,11 @@ final class Marvels {
             super(m, l);
         }
 
+        /** A storm of any other colour is sand, or dust, or leaves. */
+        private boolean cold() {
+            return (this.m.c1() & 255) >= (this.m.c1() >> 16 & 255);
+        }
+
         @Override
         void tick() {
             Entity e = who();
@@ -431,7 +436,7 @@ final class Marvels {
                     b.dim = Math.max(0.5f, lit(p.x, p.y, p.z));
                     add(b);
                 } else {
-                    Bit b = Bit.cell(Bit.SNOW, p.x, p.y, p.z, 22, 0xFFFFFF).go(this.b.x * k, this.b.y * k - 0.05, this.b.z * k).air(0, 1).turn(this.r.nextDouble() * 6, gauss() * 0.2);
+                    Bit b = Bit.cell(cold() ? Bit.SNOW : Bit.CRUMB, p.x, p.y, p.z, 22, cold() ? 0xFFFFFF : this.m.c1()).go(this.b.x * k, this.b.y * k - 0.05, this.b.z * k).air(0, 1).turn(this.r.nextDouble() * 6, gauss() * 0.2);
                     b.size *= (float) rnd(0.7, 1.7);
                     add(b);
                 }

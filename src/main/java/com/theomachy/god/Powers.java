@@ -6,7 +6,8 @@ public final class Powers {
         PowersThree.HEPHAESTUS, PowersThree.HERMES, PowersThree.DIONYSUS, PowersThree.HESTIA, PowersFour.NYX, PowersFour.CHRONOS, PowersFour.HECATE,
         PowersFour.THANATOS, PowersFour.TYPHON, PowersFive.GAIA, PowersFive.OURANOS, PowersFive.TARTARUS, PowersFive.HELIOS, PowersFive.AEOLUS,
         PowersSix.PERSEPHONE, PowersSix.EROS, PowersSix.NIKE, PowersSix.NEMESIS, PowersSix.ERIS, PowersSeven.HYPNOS, PowersSeven.PAN, PowersSeven.SELENE, PowersSeven.BOREAS, PowersSeven.IRIS, PowersSeven.TYCHE,
-        PowersEight.KRONOS, PowersEight.ATLAS, PowersEight.PROMETHEUS, PowersEight.HYPERION, PowersEight.OCEANUS };
+        PowersEight.KRONOS, PowersEight.ATLAS, PowersEight.PROMETHEUS, PowersEight.HYPERION, PowersEight.OCEANUS,
+        PowersNine.HERACLES, PowersNine.FURIES, PowersNine.FATES, PowersNine.PHOBOS, PowersTen.EREBUS, PowersTen.TRITON, PowersTen.MORPHEUS, PowersEleven.CHARON, PowersEleven.STYX, PowersEleven.WINDS, PowersEleven.ASCLEPIUS };
 
     public static Power[] of(God g) {
         return ALL[g.ordinal()];

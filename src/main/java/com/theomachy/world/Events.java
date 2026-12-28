@@ -98,6 +98,10 @@ public final class Events {
     /** A Titan at their proper size takes up room to match. Each player's own game does the same: see Giants. */
     @SubscribeEvent
     public static void body(net.minecraftforge.event.entity.EntityEvent.Size e) {
+        if (e.getEntity() instanceof Mob m && !m.level().isClientSide && com.theomachy.god.Small.is(m)) {
+            e.setNewSize(e.getNewSize().scale(com.theomachy.god.Small.SIZE));
+            e.setNewEyeHeight(e.getNewEyeHeight() * com.theomachy.god.Small.SIZE);
+        }
         if (e.getEntity() instanceof ServerPlayer p && Divine.giant(p.getUUID())) {
             e.setNewSize(e.getNewSize().scale(Divine.TITAN));
             e.setNewEyeHeight(e.getNewEyeHeight() * Divine.TITAN);
@@ -109,13 +113,25 @@ public final class Events {
     public static void loaded(net.minecraftforge.event.entity.EntityJoinLevelEvent e) {
         if (!e.getLevel().isClientSide) {
             com.theomachy.god.Moves.wake(e.getEntity());
+            if (e.loadedFromDisk() && e.getEntity().getPersistentData().getBoolean(com.theomachy.god.Fallen.RAISED)) {
+                // the dead don't stay
+                e.setCanceled(true);
+            }
         }
+    }
+
+    /** Put back whatever was only there for a while. */
+    @SubscribeEvent
+    public static void stopping(net.minecraftforge.event.server.ServerStoppingEvent e) {
+        Act.tidy();
     }
 
     @SubscribeEvent
     public static void stopped(ServerStoppedEvent e) {
         Act.clear();
         Minds.clear();
+        com.theomachy.god.Small.clear();
+        com.theomachy.god.Fallen.clear();
         Ruin.clear();
         Fates.clear();
         Divine.clear();
@@ -132,6 +148,15 @@ public final class Events {
     /** Whoever fights for a god can't hurt them, whatever was already on its way. */
     @SubscribeEvent(priority = EventPriority.HIGHEST)
     public static void spared(LivingAttackEvent e) {
+        if (!e.getEntity().level().isClientSide && e.getSource().getEntity() instanceof Mob by && by != e.getEntity()) {
+            java.util.UUID oath = Minds.forswears(by);
+            if (oath != null) {
+                // the river hears
+                e.setCanceled(true);
+                com.theomachy.god.PowersEleven.forsworn(by, oath);
+                return;
+            }
+        }
         if (!e.getEntity().level().isClientSide && e.getSource().getEntity() instanceof Mob by && Minds.spares(by, e.getEntity())) {
             e.setCanceled(true);
         }
@@ -157,6 +182,13 @@ public final class Events {
                 if (p.tickCount % 5 == 0) {
                     p.level().playSound(null, p.blockPosition(), SoundEvents.ANVIL_LAND, SoundSource.PLAYERS, 0.8f, 0.6f);
                 }
+            } else if (d.god() != null && d.dipped > 0 && !com.theomachy.god.PowersEleven.heel(p, e.getSource())) {
+                // the river let nothing through but at the heel
+                e.setCanceled(true);
+                if (p.tickCount % 4 == 0) {
+                    Fx.SPRAY.at(p.serverLevel(), p.position().add(0, 1.1, 0), new Vec3(0, 0.1, 0), 0.4, 22, 0x9AB0E8, 10, 2);
+                    p.level().playSound(null, p.blockPosition(), SoundEvents.AMETHYST_BLOCK_HIT, SoundSource.PLAYERS, 1.4f, 0.6f);
+                }
             } else if (d.god() != null && d.mirror > 0) {
                 e.setCanceled(true);
                 if (e.getSource().getEntity() instanceof LivingEntity by && by != p) {
@@ -178,7 +210,7 @@ public final class Events {
                 e.setCanceled(true);
                 Fx.SPRAY.at(p.serverLevel(), p.position().add(0, 1.4, 0), new Vec3(0, 0.2, 0), 0.4, 34, 0xFFE27A, 14, 13);
                 p.level().playSound(null, p.blockPosition(), SoundEvents.NOTE_BLOCK_BELL.value(), SoundSource.PLAYERS, 1, 1.6f);
-            } else if ((d.god() == God.POSEIDON || d.god() == God.OCEANUS) && e.getSource().is(DamageTypeTags.IS_DROWNING) || d.god() == God.BOREAS && e.getSource().is(DamageTypeTags.IS_FREEZING) || d.god() == God.ZEUS && e.getSource().is(DamageTypeTags.IS_LIGHTNING)) {
+            } else if ((d.god() == God.POSEIDON || d.god() == God.OCEANUS || d.god() == God.TRITON) && e.getSource().is(DamageTypeTags.IS_DROWNING) || d.god() == God.BOREAS && e.getSource().is(DamageTypeTags.IS_FREEZING) || d.god() == God.ZEUS && e.getSource().is(DamageTypeTags.IS_LIGHTNING)) {
                 e.setCanceled(true);
             }
         }
@@ -186,6 +218,13 @@ public final class Events {
 
     @SubscribeEvent
     public static void hurt(LivingHurtEvent e) {
+        if (e.getSource().getEntity() instanceof LivingEntity by && com.theomachy.god.Small.is(by)) {
+            // from something that small it hardly counts
+            e.setAmount(e.getAmount() * 0.12f);
+        }
+        if (com.theomachy.god.Small.is(e.getEntity())) {
+            e.setAmount(e.getAmount() * 3);
+        }
         if (e.getEntity() instanceof ServerPlayer p && Divine.of(p).god() != null) {
             Divine d = Divine.of(p);
             // it takes a lot to hurt a god
@@ -219,6 +258,10 @@ public final class Events {
 
     @SubscribeEvent(priority = EventPriority.HIGHEST)
     public static void dying(LivingDeathEvent e) {
+        if (!e.getEntity().level().isClientSide && !e.getSource().is(DamageTypeTags.BYPASSES_INVULNERABILITY) && com.theomachy.god.PowersEleven.saved(e.getEntity())) {
+            e.setCanceled(true);
+            return;
+        }
         if (e.getEntity() instanceof ServerPlayer p) {
             Divine d = Divine.of(p);
             if (d.revive > 0 && d.god() == God.HESTIA && !e.getSource().is(DamageTypeTags.BYPASSES_INVULNERABILITY)) {
@@ -235,6 +278,12 @@ public final class Events {
                 Net.clip(p, "ascend");
             }
         }
+    }
+
+    /** Everyone who really has died is remembered for a while. */
+    @SubscribeEvent(priority = EventPriority.LOWEST)
+    public static void died(LivingDeathEvent e) {
+        com.theomachy.god.Fallen.note(e.getEntity());
     }
 
     @SubscribeEvent

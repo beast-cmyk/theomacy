@@ -97,6 +97,15 @@ public final class Ruin {
         level.setBlock(p, s, Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
     }
 
+    /** Pieces of something that was never really there, wherever they were thrown: what was in their place comes back. */
+    static void sweep(ServerLevel level, Vec3 at, double radius, java.util.function.Predicate<BlockState> what) {
+        was(level).forEach((p, b) -> {
+            if (b != null && p.distToCenterSqr(at) < radius * radius && !what.test(b) && what.test(level.getBlockState(p))) {
+                restore(level, p, b);
+            }
+        });
+    }
+
     public static void tick() {
         falling = 0;
         for (int i = THROWN.size() - 1; i >= 0; i--) {

@@ -31,7 +31,9 @@ public final class Minds {
         /** It goes for one other and nobody else. */
         SPITE,
         /** It can't think of attacking anyone. */
-        LOST
+        LOST,
+        /** It has sworn not to fight. It can try. */
+        SWORN
     }
 
     private record Hold(How how, UUID lord, UUID foe, long until) {
@@ -95,6 +97,26 @@ public final class Minds {
         }
     }
 
+    /** It swears not to raise a hand against anyone. What it does about that is its own affair. */
+    static void swear(Cast c, Mob m, int ticks) {
+        HELD.put(m.getUUID(), new Hold(How.SWORN, c.p.getUUID(), null, c.level.getGameTime() + ticks));
+    }
+
+    /** Whether it's breaking its word: if so, whose oath it was. It can only be broken once. */
+    public static UUID forswears(LivingEntity by) {
+        Hold h = on(by);
+        if (h == null || h.how != How.SWORN) {
+            return null;
+        }
+        HELD.remove(by.getUUID());
+        return h.lord;
+    }
+
+    static boolean sworn(LivingEntity e) {
+        Hold h = on(e);
+        return h != null && h.how == How.SWORN;
+    }
+
     public static boolean loves(LivingEntity e, UUID lord) {
         Hold h = on(e);
         return h != null && h.how == How.LOVE && h.lord.equals(lord);
@@ -113,7 +135,7 @@ public final class Minds {
             return false;
         }
         Hold h = on(m);
-        if (h == null) {
+        if (h == null || h.how == How.SWORN) {
             return true;
         }
         if (h.how == How.LOVE) {
@@ -132,7 +154,7 @@ public final class Minds {
             return true;
         }
         Hold h = on(by);
-        if (h != null && who.getUUID().equals(h.foe)) {
+        if (h != null && (h.how == How.SWORN || who.getUUID().equals(h.foe))) {
             return false;
         }
         UUID lord = h != null ? h.lord : by instanceof Ally a ? a.lord() : null;

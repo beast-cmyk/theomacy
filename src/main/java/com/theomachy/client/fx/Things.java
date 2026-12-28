@@ -33,7 +33,7 @@ final class Things {
     static final ResourceLocation TEXTURE = new ResourceLocation(Theomachy.ID, "textures/entity/things.png"), BARK = new ResourceLocation(Theomachy.ID, "textures/entity/bark.png");
     // by number: see Moves
     private static final String[] NAMES = { "thunderbolt", "trident", "bident", "spear", "hammer", "sword", "arrow", "hand", "eye", "scythe", "shield", "boulder", "moon", "thyrsus", "feather", "gate", "hourglass", "reaper", "sunspear",
-            "pomegranate", "apple", "heart", "trophy", "greatwheel", "icicle", "crescent", "coin", "die", "globe", "harpe", "foot", "fist", "torch" };
+            "pomegranate", "apple", "heart", "trophy", "greatwheel", "icicle", "crescent", "coin", "die", "globe", "harpe", "foot", "fist", "torch", "club", "oar", "lantern", "staffgreat", "conch" };
     private static final int THUNDERBOLT = 0, EYE = 8, SHIELD = 10, BOULDER = 11, MOON = 12, FEATHER = 14, HAND = 7, GATE = 15, HOURGLASS = 16, APPLE = 20, HEART = 21, WHEEL = 23, CRESCENT = 25, COIN = 26, DIE = 27, GLOBE = 28, FOOT = 30, FIST = 31;
 
     private static Quaternionf turn(Vec3 up) {
@@ -870,6 +870,13 @@ final class Things {
         }
 
         /** Listens to a model being drawn and keeps its corners. */
+        /** Someone's own shape, as they are now: six numbers for each corner. How many there are is the last of them. */
+        static float[] shape(Entity e, float pt) {
+            Listen l = new Listen();
+            Minecraft.getInstance().getEntityRenderDispatcher().getRenderer(e).render(e, e.getViewYRot(pt), pt, new PoseStack(), t -> t.format() == DefaultVertexFormat.NEW_ENTITY ? l : new Listen(), LightTexture.FULL_BRIGHT);
+            return java.util.Arrays.copyOf(l.v, Math.min(l.n, 6 * 4 * 1600));
+        }
+
         private static final class Listen implements VertexConsumer {
             float[] v = new float[6 * 4096];
             int n;

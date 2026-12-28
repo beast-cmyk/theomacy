@@ -1,12 +1,14 @@
 # Theomachy: War of the Gods
 
-A mod for Minecraft Java 1.20.1 with Forge. Be any of forty Greek gods, in your own skin and their robes.
+A mod for Minecraft Java 1.20.1 with Forge. Be any of fifty-one Greek gods, in your own skin and their robes.
 
 - **The Olympians and their kin:** Zeus, Poseidon, Hades, Hera, Demeter, Athena, Apollo, Artemis, Ares, Aphrodite, Hephaestus,
   Hermes, Dionysus and Hestia
 - **The older gods:** Nyx, Chronos, Hecate, Thanatos, Typhon, Gaia, Ouranos, Tartarus, Helios and Aeolus
-- **New in 1.2.0:** Persephone, Eros, Nike, Nemesis, Eris, Hypnos, Pan, Selene, Boreas, Iris and Tyche
-- **The Titans, also new:** Kronos, Atlas, Prometheus, Hyperion and Oceanus. They can grow to Titan size.
+- **The younger ones:** Persephone, Eros, Nike, Nemesis, Eris, Hypnos, Pan, Selene, Boreas, Iris and Tyche
+- **The Titans:** Kronos, Atlas, Prometheus, Hyperion and Oceanus. They can grow to Titan size.
+- **New in 1.3.0:** Heracles, the Furies, the Fates, Phobos and Deimos, Erebus, Triton, Morpheus, Charon, Styx, the Three Winds
+  (Zephyrus, Notus and Eurus) and Asclepius
 
 ## What you need
 
@@ -37,10 +39,18 @@ A few powers do more than one thing:
 - Hecate's crossroads: crouch as you cast to mark a place, cast normally to go back to it
 - Helios' chariot: crouch to get off
 - Chronos' Turn It Back: puts back what the gods' powers have broken within 72 blocks of you
+- Apollo's Paean: monsters near you stop and listen for as long as you play
 - Eros' golden arrow: whoever it hits fights for you for two minutes and can't hurt you. It doesn't hurt them. Only Titans resist it
 - Eros' arrow of lead: for fifteen seconds every mob nearby attacks whoever it hit, then the next one, until one is left. None of them go for you meanwhile
 - Pan's pipes: every mob near you walks to where you look for ten seconds, even off a cliff. Only Titans resist it
 - Hypnos: whoever is asleep is hurt three times as much
+- Powers you use twice: Heracles' Wrestle and the Winds' Kites (use it again to throw them), Morpheus' Horn and Ivory (the second
+  door), Charon's Lantern (let the souls out) and Triton's Horses of the Sea (get off)
+- Styx' Achilles: nothing hurts you except from behind
+- Styx' Sworn: mobs can still try to hit you. Whoever does is struck down, and the blow doesn't land
+- Asclepius' Get Up: brings back what has died within 48 blocks in the last minute and a half, to fight for you for a minute
+- Asclepius' Cure: turns zombie villagers back into villagers
+- Morpheus' Maze and Dreamland put the ground back as it was when they're over
 - Kronos: Cough It Up throws out whoever you swallowed with Swallow Whole
 - Selene's Phases: new moon, half moon and full moon, one after another each time you cast it
 - Selene's Moonbeam and Eclipse, and Prometheus' Gift of Fire: they go where you look

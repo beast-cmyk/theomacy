@@ -18,7 +18,10 @@ public enum God {
     PERSEPHONE(0xA83A6A, 0xFFC0D8), EROS(0xE05A7A, 0xFFD9A0), NIKE(0xD8A83A, 0xFFF4C8), NEMESIS(0x5A6A8A, 0xDCE6F4), ERIS(0x8A2A5A, 0xFFD04A), HYPNOS(0x6A5AA0, 0xE0D4FF), PAN(0x5E7A3A, 0xD4E88A), SELENE(0x7A94C8, 0xF0F6FF),
     BOREAS(0x5AA0C8, 0xE8FAFF), IRIS(0xB05AC8, 0xFFF0FA), TYCHE(0x3A9A5A, 0xFFE27A),
     // and the Titans themselves
-    KRONOS(0xA8842A, 0xFFE08A), ATLAS(0x6A7486, 0xCFE0F4), PROMETHEUS(0xD0582A, 0xFFC27A), HYPERION(0xE8C24A, 0xFFFBE0), OCEANUS(0x1E7A94, 0x9AF0E4);
+    KRONOS(0xA8842A, 0xFFE08A), ATLAS(0x6A7486, 0xCFE0F4), PROMETHEUS(0xD0582A, 0xFFC27A), HYPERION(0xE8C24A, 0xFFFBE0), OCEANUS(0x1E7A94, 0x9AF0E4),
+    // those who were nearly forgotten
+    HERACLES(0xB0702A, 0xFFD890), FURIES(0x7A1E2A, 0xFF9A6A), FATES(0xB8A888, 0xFFF0C8), PHOBOS(0x5A2A2A, 0xFF6A3A), EREBUS(0x2A2038, 0xA88AF0), TRITON(0x1F8A8A, 0xB0FFF0), MORPHEUS(0x7A6AC0, 0xFFD8F4),
+    CHARON(0x3E5A58, 0x9AF0C8), STYX(0x26324A, 0x9AB0E8), WINDS(0x7AAE9A, 0xF0FFE8), ASCLEPIUS(0x4A9A6A, 0xD0FFC8);
 
     public static final God[] ALL = values();
     public final int main, light;
@@ -30,7 +33,7 @@ public enum God {
 
     /** The ones who can stand as tall as a house. */
     public boolean titan() {
-        return ordinal() >= KRONOS.ordinal();
+        return ordinal() >= KRONOS.ordinal() && ordinal() <= OCEANUS.ordinal();
     }
 
     public String id() {

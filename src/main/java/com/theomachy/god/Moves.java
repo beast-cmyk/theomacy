@@ -16,7 +16,9 @@ import java.util.function.Consumer;
 public final class Moves {
     // the giant things that can be shown (Fx.PROP): the number, and how it moves in hundreds
     static final int THUNDERBOLT = 0, TRIDENT = 1, BIDENT = 2, SPEAR = 3, HAMMER = 4, SWORD = 5, ARROW = 6, HAND = 7, EYE = 8, SCYTHE = 9, SHIELD = 10, BOULDER = 11, MOON = 12, THYRSUS = 13, FEATHER = 14, GATE = 15, HOURGLASS = 16, REAPER = 17, SUNSPEAR = 18, POMEGRANATE = 19, APPLE = 20, HEART = 21, TROPHY = 22,
-            WHEEL = 23, ICICLE = 24, CRESCENT = 25, COIN = 26, DIE = 27, GLOBE = 28, HARPE = 29, FOOT = 30, FIST = 31, TORCH = 32;
+            WHEEL = 23, ICICLE = 24, CRESCENT = 25, COIN = 26, DIE = 27, GLOBE = 28, HARPE = 29, FOOT = 30, FIST = 31, TORCH = 32, CLUB = 33, OAR = 34, LANTERN = 35, STAFF = 36, CONCH = 37;
+    // and those that leap (Fx.LEAP)
+    static final int WHALE = 0, SHARK = 1, BOAT = 2, FURY = 3;
     static final int FLY = 0, FALL = 100, RISE = 200, SWING = 300, SPIN = 400, HOLD = 500, ROLL = 600;
 
     /** Throw something: it goes straight, or after someone, and does this where it lands. What it passes through is given to hit; if that says so, it goes on. */
