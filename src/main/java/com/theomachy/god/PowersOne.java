@@ -440,9 +440,7 @@ final class PowersOne {
                 Moves.root(c, e, 120);
                 c.give(e, MobEffects.WEAKNESS, 160, 3);
                 c.give(e, MobEffects.DAMAGE_RESISTANCE, 1, 0);
-                if (e instanceof Mob m) {
-                    m.setTarget(null);
-                }
+                Minds.lose(c, e, 120);
                 Divine.of(c.p).believe(e instanceof net.minecraft.world.entity.npc.AbstractVillager ? 2 : 0);
             }
         }),

@@ -286,32 +286,28 @@ final class PowersSeven {
                 c.fx(Fx.AURA, e.position(), Vec3.ZERO, 0.8, 200, GREEN, WOOD, e.getId());
                 c.give(e, MobEffects.WEAKNESS, 220, 4);
             });
+            l.forEach(e -> Minds.lose(c, e, 210));
             float[] tune = { 1, 1.19f, 1.33f, 1.5f, 1.33f, 1.19f, 0.89f, 1, 0.75f, 0.89f, 1.19f, 1.33f };
             c.act(210, t -> {
                 if (t % 5 == 0) {
                     c.sound(SoundEvents.NOTE_BLOCK_FLUTE.value(), c.p.position(), 4, tune[t / 5 % tune.length]);
                     c.spray(c.p.getEyePosition().add(c.look()), UP.scale(0.1), 8, 2, 0.3, 50, WHITE);
                 }
-                if (t % 6 == 0) {
-                    // wherever you look, they go
-                    Vec3 to = c.ground(c.aim(60));
-                    for (LivingEntity e : l) {
-                        if (e instanceof Mob m && e.isAlive() && !(e instanceof Titan)) {
-                            m.setTarget(null);
-                            Vec3 d = to.subtract(e.position());
-                            if (d.length() > 1.6) {
-                                // straight on, whatever is in the way: the sea, or a cliff
-                                Vec3 w = flat(d);
-                                e.setYRot((float) Math.toDegrees(Math.atan2(-w.x, w.z)));
-                                e.yBodyRot = e.getYRot();
-                                e.setYHeadRot(e.getYRot());
-                                c.shove(e, w.scale(0.2).add(0, e.horizontalCollision && e.onGround() ? 0.46 : 0, 0));
-                            }
+                // wherever you look, they go
+                Vec3 to = c.ground(c.aim(60));
+                for (LivingEntity e : l) {
+                    if (e instanceof Mob m && e.isAlive() && !(e instanceof Titan)) {
+                        Vec3 d = to.subtract(e.position());
+                        if (d.multiply(1, 0, 1).length() > 1.4 + e.getBbWidth() * 0.5) {
+                            // straight on, whatever is in the way: the sea, or a cliff
+                            Minds.steer(m, d, 0.27);
+                        } else {
+                            Minds.mute(m);
                         }
                     }
-                    if (t % 24 == 0) {
-                        c.spray(to.add(0, 0.3, 0), UP.scale(0.2), 13, 8, 0.4, 30, GREEN);
-                    }
+                }
+                if (t % 24 == 0) {
+                    c.spray(to.add(0, 0.3, 0), UP.scale(0.2), 13, 8, 0.4, 30, GREEN);
                 }
                 return c.p.isAlive();
             });
@@ -629,7 +625,7 @@ final class PowersSeven {
                         e.setTicksFrozen(Math.max(e.getTicksFrozen(), 200));
                         c.shove(e, new Vec3(0.28, 0.05, 0.16));
                         if (e instanceof Mob m && m.getTarget() == c.p && c.r.nextInt(3) == 0) {
-                            m.setTarget(null);
+                            Minds.lose(c, e, 40);
                         }
                     }
                 }
@@ -820,9 +816,7 @@ final class PowersSeven {
             c.sound(SoundEvents.ILLUSIONER_MIRROR_MOVE, at, 4, 1.3);
             c.sound(SoundEvents.GLASS_BREAK, at, 3, 1.5);
             c.foes(at, 34).forEach(e -> {
-                if (e instanceof Mob m) {
-                    m.setTarget(null);
-                }
+                Minds.lose(c, e, 70);
             });
             double turn = c.r.nextDouble() * 6.28;
             for (int i = 0; i < 7; i++) {
@@ -847,7 +841,6 @@ final class PowersSeven {
                     for (LivingEntity e : c.foes(at, 26)) {
                         if (e instanceof Mob m) {
                             double a = turn + (e.getId() % 7) * Math.PI * 2 / 7;
-                            m.setTarget(null);
                             m.getNavigation().moveTo(at.x + Math.cos(a) * 6.5, at.y, at.z + Math.sin(a) * 6.5, 1.4);
                         }
                     }

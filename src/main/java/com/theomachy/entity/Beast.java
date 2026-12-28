@@ -429,8 +429,9 @@ public class Beast extends Monster implements GeoEntity {
     public void setTarget(LivingEntity t) {
         boolean first = this.getTarget() == null && t != null;
         super.setTarget(t);
+        t = this.getTarget();
         this.setAggressive(t != null);
-        if (first && !this.level().isClientSide && this.now == null && this.isAlive() && this.rest == 0) {
+        if (first && t != null && !this.level().isClientSide && this.now == null && this.isAlive() && this.rest == 0) {
             this.rest = this.kind.titan() ? 60 : 24;
             play("roar");
             this.playSound(this.kind.wide > 2.5f ? Reg.ROAR.get() : SoundEvents.RAVAGER_ROAR, 2 + this.kind.wide * 0.5f, this.kind == Kind.HARPY ? 1.8f : 1.1f - this.kind.wide * 0.05f);

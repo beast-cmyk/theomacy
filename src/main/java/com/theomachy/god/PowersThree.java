@@ -298,10 +298,10 @@ final class PowersThree {
                 if (t % 20 == 0) {
                     c.give(e, MobEffects.CONFUSION, 120, 0);
                     c.give(e, MobEffects.WEAKNESS, 60, 2);
-                    if (e instanceof Mob m) {
-                        m.setTarget(null);
-                        m.getNavigation().stop();
-                    }
+                    Minds.lose(c, e, 24);
+                }
+                if (e instanceof Mob m && !(e instanceof com.theomachy.entity.Titan)) {
+                    Minds.mute(m);
                 }
                 e.setYRot(e.getYRot() + 24);
                 e.yBodyRot = e.getYRot();

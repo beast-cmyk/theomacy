@@ -158,10 +158,7 @@ final class PowersTwo {
                 e.setSecondsOnFire(e.isInvertedHealAndHarm() ? 12 : 4);
                 c.give(e, MobEffects.BLINDNESS, 160, 0);
                 c.give(e, MobEffects.GLOWING, 160, 0);
-                if (e instanceof Mob m) {
-                    m.setTarget(null);
-                    m.getNavigation().stop();
-                }
+                Minds.lose(c, e, 100);
             }
             if (c.level.isRaining()) {
                 c.level.setWeatherParameters(6000, 0, false, false);
@@ -429,16 +426,18 @@ final class PowersTwo {
                         worst = o;
                     }
                 }
-                m.setTarget(worst);
                 if (worst != null) {
                     LivingEntity w = worst;
+                    Minds.spite(c, m, w, ticks);
                     // even the ones that don't know how to fight
                     c.act(ticks, t -> {
-                        if (!m.isAlive() || !w.isAlive()) {
+                        if (!m.isAlive() || !w.isAlive() || !Minds.spites(m, w)) {
+                            Minds.release(m, w);
                             return false;
                         }
+                        Minds.watch(m);
                         if (t % 10 == 0) {
-                            m.setTarget(w);
+                            Minds.aim(m, w);
                             m.getNavigation().moveTo(w, 1.35);
                         }
                         if (t % 16 == 0 && m.distanceToSqr(w) < 7) {
@@ -476,8 +475,8 @@ final class PowersTwo {
             c.sound(Reg.LYRE.get(), c.p.position(), 2, 1.3);
             for (LivingEntity e : l) {
                 c.fx(Fx.ORB, c.hand(), e.position().add(0, e.getBbHeight(), 0), 0.5, 14, 0xFF9CC0, 4, e.getId());
-                c.fx(Fx.AURA, e.position(), Vec3.ZERO, 1, 500, 0xFF9CC0, 0xFFE0EC, e.getId());
-                Ally.charm(c.p, e, 600);
+                c.fx(Fx.AURA, e.position(), Vec3.ZERO, 1, 1200, 0xFF9CC0, 0xFFE0EC, e.getId());
+                Ally.charm(c.p, e, 1200);
             }
         }),
         Power.of("bless", 20, 14, 200, c -> {

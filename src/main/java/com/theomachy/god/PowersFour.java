@@ -44,15 +44,17 @@ final class PowersFour {
             c.give(e, MobEffects.WEAKNESS, ticks, 2);
             c.give(e, MobEffects.MOVEMENT_SPEED, ticks, 0);
             if (e instanceof Mob m && !(e instanceof Titan)) {
+                Minds.lose(c, e, ticks);
+                Vec3[] way = { Vec3.ZERO };
                 c.act(ticks, t -> {
                     if (!m.isAlive()) {
                         return false;
                     }
-                    m.setTarget(null);
                     if (t % 12 == 0) {
-                        Vec3 to = m.position().add(m.position().subtract(c.p.position()).multiply(1, 0, 1).normalize().scale(14)).add(c.r.nextGaussian() * 4, 0, c.r.nextGaussian() * 4);
-                        m.getNavigation().moveTo(to.x, to.y, to.z, 1.7);
+                        // away, without looking where
+                        way[0] = m.position().subtract(c.p.position()).multiply(1, 0, 1).normalize().scale(3).add(c.r.nextGaussian(), 0.2, c.r.nextGaussian());
                     }
+                    Minds.steer(m, way[0], 0.3);
                     return true;
                 });
             }

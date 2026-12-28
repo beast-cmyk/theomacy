@@ -244,6 +244,19 @@ final class PowersSix {
 
     // --- Eros ----------------------------------------------------------------------------------------------------------------
 
+    /** Gold doesn't hurt whoever it can win over. It only hurts Titans, and people with minds of their own. */
+    private static void love(Cast c, LivingEntity e, double harm, int ticks) {
+        if (!Ally.heart(e)) {
+            c.hurt(e, harm);
+        } else if (e.isAlive() && !c.mine(e)) {
+            e.heal(e.getMaxHealth());
+            c.fx(Fx.AURA, e.position(), Vec3.ZERO, 1, ticks, ROSE, GOLD, e.getId());
+        }
+        if (e.isAlive() && !c.mine(e)) {
+            Ally.charm(c.p, e, ticks);
+        }
+    }
+
     static final Power[] EROS = {
         Power.of("bow", 23, 9, 26, c -> {
             Vec3 a = c.hand(), to = c.aim(90);
@@ -257,11 +270,7 @@ final class PowersSix {
                 c.sound(Reg.HEART.get(), w, 3, 1.3);
                 List<LivingEntity> l = c.foes(w, 2.6);
                 for (LivingEntity x : l) {
-                    c.hurt(x, 12);
-                    if (x.isAlive()) {
-                        Ally.charm(c.p, x, 700);
-                        c.fx(Fx.AURA, x.position(), Vec3.ZERO, 1, 700, ROSE, GOLD, x.getId());
-                    }
+                    love(c, x, 12, 2400);
                 }
                 Ruin.smash(c.level, w, 1.3, 2, c.look());
             });
@@ -290,12 +299,15 @@ final class PowersSix {
                 c.fx(Fx.AURA, h.position(), Vec3.ZERO, 1.2, 260, LEAD, BLOOD, h.getId());
                 for (LivingEntity x : Moves.first(c.foes(w, 28), 24)) {
                     if (x != h && x instanceof Mob m) {
+                        Minds.spite(c, m, h, 260);
                         c.act(260, t -> {
-                            if (!m.isAlive() || !h.isAlive()) {
+                            if (!m.isAlive() || !h.isAlive() || !Minds.spites(m, h)) {
+                                Minds.release(m, h);
                                 return false;
                             }
+                            Minds.watch(m);
                             if (t % 8 == 0) {
-                                m.setTarget(h);
+                                Minds.aim(m, h);
                                 m.getNavigation().moveTo(h, 1.6);
                             }
                             if (t % 12 == m.getId() % 12 && m.distanceToSqr(h) < 9) {
@@ -369,7 +381,12 @@ final class PowersSix {
             c.sound(SoundEvents.ENDER_DRAGON_FLAP, c.p.position(), 3, 1.4);
             c.later(9, () -> {
                 Vec3 a = c.hand();
-                List<LivingEntity> l = c.foes(c.aim(60), 18);
+                List<LivingEntity> near = c.foes(c.aim(60), 18), l = near;
+                if (near.isEmpty()) {
+                    // nobody out there, so whoever is right in front
+                    l = new ArrayList<>(c.foes(c.p.position(), 34));
+                    l.removeIf(e -> e.position().subtract(c.p.position()).multiply(1, 0, 1).normalize().dot(c.ahead()) < 0.4);
+                }
                 for (int i = 0; i < 11; i++) {
                     LivingEntity e = l.isEmpty() ? null : l.get(i % l.size());
                     Vec3 to = e != null ? middle(e) : c.eye().add(c.look().yRot((i - 5) * 0.09f).scale(44));
@@ -378,10 +395,11 @@ final class PowersSix {
                         c.fx(Fx.PROP, a, to, 0.9, Moves.flight(a, to, 2.6), lead ? 0xA8B4C8 : GOLD, 0, Moves.ARROW + Moves.FLY);
                         c.sound(SoundEvents.ARROW_SHOOT, a, 1.4, 1 + c.r.nextDouble() * 0.4);
                         Moves.hurl(c, a, to, e, 2.6, 1.1, w -> {
-                            c.hurt(w, 1.8, lead ? 15 : 9, 0.3);
                             c.fx(Fx.BLAST, w, 1.7, 18, lead ? 7 : 6);
-                            if (!lead) {
-                                c.foes(w, 1.8).forEach(x -> Ally.charm(c.p, x, 160));
+                            if (lead) {
+                                c.hurt(w, 1.8, 15, 0.3);
+                            } else {
+                                c.foes(w, 1.8).forEach(x -> love(c, x, 9, 800));
                             }
                             Ruin.smash(c.level, w, 1, 2, c.look());
                         });
@@ -411,11 +429,10 @@ final class PowersSix {
                         boolean lead = c.r.nextInt(3) == 0;
                         c.fx(Fx.PROP, heart, middle(e), 1.7, 8, lead ? 0xA8B4C8 : GOLD, 4, Moves.ARROW + Moves.FLY);
                         c.later(8, () -> {
-                            c.hurt(e, lead ? 26 : 12);
-                            if (!lead && e.isAlive()) {
-                                Ally.charm(c.p, e, 900);
-                                c.fx(Fx.AURA, e.position(), Vec3.ZERO, 1, 300, ROSE, GOLD, e.getId());
-                            } else if (lead) {
+                            if (!lead) {
+                                love(c, e, 12, 1600);
+                            } else {
+                                c.hurt(e, 26);
                                 PowersTwo.turn(c, List.of(e), 200);
                             }
                         });

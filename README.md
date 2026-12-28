@@ -37,10 +37,12 @@ A few powers do more than one thing:
 - Hecate's crossroads: crouch as you cast to mark a place, cast normally to go back to it
 - Helios' chariot: crouch to get off
 - Chronos' Turn It Back: puts back what the gods' powers have broken within 72 blocks of you
+- Eros' golden arrow: whoever it hits fights for you for two minutes and can't hurt you. It doesn't hurt them. Only Titans resist it
+- Pan's pipes: every mob near you walks to where you look for ten seconds, even off a cliff. Only Titans resist it
 - Hypnos: whoever is asleep is hurt three times as much
 - Kronos: Cough It Up throws out whoever you swallowed with Swallow Whole
 - Selene's Phases: new moon, half moon and full moon, one after another each time you cast it
-- Selene's Moonbeam and Eclipse, Prometheus' Gift of Fire and Pan's pipes: they go where you look
+- Selene's Moonbeam and Eclipse, and Prometheus' Gift of Fire: they go where you look
 
 Powers use ichor, the gold bar, which fills up again by itself. Faith makes you stronger: you get it from killing monsters
 and Titans and from the people at your temples.

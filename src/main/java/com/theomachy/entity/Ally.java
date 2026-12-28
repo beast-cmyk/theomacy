@@ -3,6 +3,7 @@ package com.theomachy.entity;
 import com.theomachy.Reg;
 import com.theomachy.god.Divine;
 import com.theomachy.god.Fx;
+import com.theomachy.god.Minds;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -32,8 +33,6 @@ import software.bernie.geckolib.core.object.PlayState;
 import software.bernie.geckolib.util.GeckoLibUtil;
 
 import java.util.EnumSet;
-import java.util.HashMap;
-import java.util.Map;
 import java.util.UUID;
 
 /** Someone called up to fight for a god, for a while: the dead, the ranks of Athens, the wolves of the moon, a man made of bronze. */
@@ -68,11 +67,6 @@ public class Ally extends PathfinderMob implements GeoEntity {
 
     public static final Kind SHADE = Kind.SHADE, HOPLITE = Kind.HOPLITE, WOLF = Kind.WOLF, TALOS = Kind.TALOS, CLAY = Kind.CLAY;
     private static final RawAnimation IDLE = RawAnimation.begin().thenLoop("idle"), WALK = RawAnimation.begin().thenLoop("walk"), RUN = RawAnimation.begin().thenLoop("run"), HIT = RawAnimation.begin().thenPlay("swing");
-    // those a goddess has turned: whose they are now, and until when
-    private static final Map<UUID, Charm> CHARMED = new HashMap<>();
-
-    private record Charm(UUID lord, long until) {
-    }
 
     private final AnimatableInstanceCache cache = GeckoLibUtil.createInstanceCache(this);
     public final Kind kind;
@@ -106,30 +100,39 @@ public class Ally extends PathfinderMob implements GeoEntity {
     }
 
     public static boolean charmed(LivingEntity e, UUID by) {
-        Charm c = CHARMED.get(e.getUUID());
-        return c != null && c.until > e.level().getGameTime() && c.lord.equals(by);
+        return Minds.loves(e, by);
+    }
+
+    /** Whether this is someone who can be made to love a god: any creature but a Titan. */
+    public static boolean heart(LivingEntity e) {
+        return e instanceof Mob && !(e instanceof Titan);
     }
 
     /** Make someone love you enough to fight for you. */
     public static void charm(ServerPlayer p, LivingEntity e, int ticks) {
-        if (!(e instanceof Mob m) || e instanceof Titan) {
+        if (!heart(e) || !(e instanceof Mob m)) {
             e.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.WEAKNESS, ticks, 2));
             return;
         }
         ServerLevel level = p.serverLevel();
-        CHARMED.values().removeIf(c -> c.until < level.getGameTime());
-        CHARMED.put(e.getUUID(), new Charm(p.getUUID(), level.getGameTime() + ticks));
-        m.setTarget(null);
+        UUID lord = p.getUUID();
+        Minds.love(p, m, ticks);
         m.setPersistenceRequired();
         com.theomachy.god.Act.run(level, e, ticks, t -> {
-            if (t % 10 != 0) {
+            if (!charmed(m, lord)) {
+                return false;
+            }
+            Minds.watch(m);
+            // it may be a new body, after dying
+            ServerPlayer q = level.getServer().getPlayerList().getPlayer(lord);
+            if (t % 10 != 0 || q == null || q.level() != level || !q.isAlive()) {
                 return true;
             }
-            LivingEntity foe = nearest(m, p, 22);
-            m.setTarget(foe);
+            LivingEntity foe = nearest(m, q, 22);
+            Minds.aim(m, foe);
             if (foe == null) {
-                if (m.distanceTo(p) > 6) {
-                    m.getNavigation().moveTo(p, 1.2);
+                if (m.distanceTo(q) > 6) {
+                    m.getNavigation().moveTo(q, 1.2);
                 }
             } else {
                 m.getNavigation().moveTo(foe, 1.3);
@@ -138,7 +141,7 @@ public class Ally extends PathfinderMob implements GeoEntity {
                     m.swing(net.minecraft.world.InteractionHand.MAIN_HAND);
                 }
             }
-            return p.isAlive();
+            return true;
         });
     }
 
@@ -155,7 +158,8 @@ public class Ally extends PathfinderMob implements GeoEntity {
         return best;
     }
 
-    private static boolean hostile(LivingEntity e, ServerPlayer p) {
+    /** Whether whoever fights for this god should fight this one. */
+    public static boolean hostile(LivingEntity e, ServerPlayer p) {
         if (e == p || e instanceof Ally a && p.getUUID().equals(a.lord)) {
             return false;
         }
@@ -207,6 +211,7 @@ public class Ally extends PathfinderMob implements GeoEntity {
                 return;
             }
             this.wait = Math.max(0, this.wait - 1);
+            Minds.watch(a);
             if (a.tickCount % 10 == 0 && (a.getTarget() == null || !a.getTarget().isAlive() || a.random.nextInt(8) == 0)) {
                 a.setTarget(nearest(a, p, 30));
             }
@@ -324,7 +329,7 @@ public class Ally extends PathfinderMob implements GeoEntity {
     @Override
     public void setTarget(LivingEntity t) {
         super.setTarget(t);
-        this.setAggressive(t != null);
+        this.setAggressive(this.getTarget() != null);
     }
 
     @Override

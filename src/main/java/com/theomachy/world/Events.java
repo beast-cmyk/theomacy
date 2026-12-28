@@ -8,6 +8,7 @@ import com.theomachy.god.Act;
 import com.theomachy.god.Divine;
 import com.theomachy.god.Fx;
 import com.theomachy.god.God;
+import com.theomachy.god.Minds;
 import com.theomachy.god.Ruin;
 import com.theomachy.net.Net;
 import net.minecraft.commands.CommandSourceStack;
@@ -20,10 +21,12 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.Mob;
 import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.event.RegisterCommandsEvent;
 import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.event.entity.living.LivingAttackEvent;
+import net.minecraftforge.event.entity.living.LivingChangeTargetEvent;
 import net.minecraftforge.event.entity.living.LivingDeathEvent;
 import net.minecraftforge.event.entity.living.LivingFallEvent;
 import net.minecraftforge.event.entity.living.LivingHurtEvent;
@@ -112,9 +115,26 @@ public final class Events {
     @SubscribeEvent
     public static void stopped(ServerStoppedEvent e) {
         Act.clear();
+        Minds.clear();
         Ruin.clear();
         Fates.clear();
         Divine.clear();
+    }
+
+    /** A creature has picked somebody to attack. It may not be its own master. */
+    @SubscribeEvent
+    public static void picked(LivingChangeTargetEvent e) {
+        if (e.getNewTarget() != null && e.getEntity() instanceof Mob m && !m.level().isClientSide && !Minds.may(m, e.getNewTarget())) {
+            e.setCanceled(true);
+        }
+    }
+
+    /** Whoever fights for a god can't hurt them, whatever was already on its way. */
+    @SubscribeEvent(priority = EventPriority.HIGHEST)
+    public static void spared(LivingAttackEvent e) {
+        if (!e.getEntity().level().isClientSide && e.getSource().getEntity() instanceof Mob by && Minds.spares(by, e.getEntity())) {
+            e.setCanceled(true);
+        }
     }
 
     /** Behind a shield, nothing gets through; and some of it goes back. */

@@ -24,9 +24,9 @@ final class Harm {
     /** Whether this one would hurt that one. */
     static boolean wants(Mob by, LivingEntity e) {
         if (by instanceof Ally a) {
-            return a.against(e);
+            return a.against(e) && !com.theomachy.god.Minds.spares(by, e);
         }
-        return !(e instanceof Beast) || e == by.getTarget();
+        return !com.theomachy.god.Minds.spares(by, e) && (!(e instanceof Beast) || e == by.getTarget());
     }
 
     static void blow(Mob by, Vec3 c, double r, double harm, double push) {
