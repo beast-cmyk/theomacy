@@ -15,7 +15,7 @@ A mod for Minecraft Java 1.20.1 with Forge. Be any of sixty-one Greek gods, in y
 
 Put these in your `mods` folder, all for Forge 1.20.1:
 
-- The theomachy jar (on this repository's `jar` branch once it has built)
+- The theomachy jar (under Releases on this repository's page)
 - GeckoLib
 - Player Animator
 - bendy-lib (optional: with it, elbows and knees bend)

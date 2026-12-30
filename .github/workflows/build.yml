@@ -61,14 +61,14 @@ jobs:
         with:
           name: theomachy
           path: build/libs/*.jar
-      - name: Put the jar on the "jar" branch
+      - name: Put the jar up as a release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          mkdir out
-          cp build/libs/*.jar out/
-          cd out
-          git init -q -b jar
-          git config user.name "github-actions"
-          git config user.email "github-actions@users.noreply.github.com"
-          git add -A
-          git commit -q -m "Built jar"
-          git push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" jar
+          V="$(sed -n 's/^mod_version=//p' gradle.properties | tr -d '[:space:]')"
+          J="$(ls build/libs/*.jar | head -1)"
+          if gh release view "v$V" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            gh release upload "v$V" "$J" --clobber --repo "$GITHUB_REPOSITORY"
+          else
+            gh release create "v$V" "$J" --target "$GITHUB_SHA" --title "Theomachy $V" --notes "For Minecraft Java 1.20.1 with Forge. Put the jar in your mods folder, with GeckoLib and Player Animator." --repo "$GITHUB_REPOSITORY"
+          fi
