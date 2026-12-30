@@ -33,8 +33,8 @@ final class Things {
     static final ResourceLocation TEXTURE = new ResourceLocation(Theomachy.ID, "textures/entity/things.png"), BARK = new ResourceLocation(Theomachy.ID, "textures/entity/bark.png");
     // by number: see Moves
     private static final String[] NAMES = { "thunderbolt", "trident", "bident", "spear", "hammer", "sword", "arrow", "hand", "eye", "scythe", "shield", "boulder", "moon", "thyrsus", "feather", "gate", "hourglass", "reaper", "sunspear",
-            "pomegranate", "apple", "heart", "trophy", "greatwheel", "icicle", "crescent", "coin", "die", "globe", "harpe", "foot", "fist", "torch", "club", "oar", "lantern", "staffgreat", "conch", "cane", "flask", "chest", "shard", "nail", "crag", "bobbin", "juror" };
-    private static final int THUNDERBOLT = 0, EYE = 8, SHIELD = 10, BOULDER = 11, MOON = 12, FEATHER = 14, HAND = 7, GATE = 15, HOURGLASS = 16, APPLE = 20, HEART = 21, WHEEL = 23, CRESCENT = 25, COIN = 26, DIE = 27, GLOBE = 28, FOOT = 30, FIST = 31, CANE = 38, CHEST = 40, CRAG = 43, JUROR = 45;
+            "pomegranate", "apple", "heart", "trophy", "greatwheel", "icicle", "crescent", "coin", "die", "globe", "harpe", "foot", "fist", "torch", "club", "oar", "lantern", "staffgreat", "conch", "cane", "flask", "chest", "shard", "nail", "crag", "bobbin", "juror", "comedy", "tragedy", "theatre", "hive", "jester", "lips", "bier", "salpinx", "rumour", "carthouse", "ironball" };
+    private static final int THUNDERBOLT = 0, EYE = 8, SHIELD = 10, BOULDER = 11, MOON = 12, FEATHER = 14, HAND = 7, GATE = 15, HOURGLASS = 16, APPLE = 20, HEART = 21, WHEEL = 23, CRESCENT = 25, COIN = 26, DIE = 27, GLOBE = 28, FOOT = 30, FIST = 31, CANE = 38, CHEST = 40, CRAG = 43, JUROR = 45, THEATRE = 48, HIVE = 49, MASK = 50, LIPS = 51, BIER = 52, RUMOUR = 54, IRONBALL = 56;
 
     private static Quaternionf turn(Vec3 up) {
         return new Quaternionf().rotationTo(new Vector3f(0, 1, 0), new Vector3f((float) up.x, (float) up.y, (float) up.z));
@@ -74,7 +74,7 @@ final class Things {
 
         /** Things with nothing magic about them but their size: they don't glow, and leave no light behind them. */
         private boolean plain() {
-            return this.what == BOULDER || this.what == FOOT || this.what == FIST || this.what == WHEEL || this.what == DIE || this.what == GLOBE || this.what == CANE || this.what == CHEST || this.what == CRAG || this.what == JUROR;
+            return this.what == BOULDER || this.what == FOOT || this.what == FIST || this.what == WHEEL || this.what == DIE || this.what == GLOBE || this.what == CANE || this.what == CHEST || this.what == CRAG || this.what == JUROR || this.what == THEATRE || this.what == HIVE || this.what == BIER || this.what == RUMOUR || this.what == IRONBALL;
         }
 
         /** How far the middle of it is off the ground when it rolls. */
@@ -183,10 +183,21 @@ final class Things {
             int light = plain() || this.what == HAND || this.what == GATE ? Math.max(this.lit, LightTexture.pack(6, 0)) : LightTexture.FULL_BRIGHT;
             float r = 1, g = 1, b = 1;
             switch (this.how) {
-                case 0 -> poses.mulPose(turn(this.way));
+                case 0 -> {
+                    if (this.what == LIPS) {
+                        // they go where they're going, but it's you they talk to
+                        poses.mulPose(Axis.YP.rotation((float) Math.atan2(cam.x - p.x, cam.z - p.z)));
+                    } else {
+                        poses.mulPose(turn(this.way));
+                    }
+                }
                 case 1 -> {
                     if (this.what == APPLE || this.what == HEART || this.what == GLOBE) {
                         poses.mulPose(Axis.YP.rotation(t * 0.02f + this.m.seed() % 7));
+                    } else if (this.what == MASK) {
+                        // the right way up, and looking at whoever looks
+                        poses.mulPose(Axis.YP.rotation((float) Math.atan2(cam.x - p.x, cam.z - p.z)));
+                        poses.mulPose(Axis.XP.rotation(this.age < this.go ? 0.35f : -0.12f));
                     } else if (this.what != MOON) {
                         poses.mulPose(turn(this.way));
                     } else {
@@ -248,7 +259,7 @@ final class Things {
                 }
                 default -> {
                     // these look where they're told to
-                    poses.mulPose(Axis.YP.rotation(this.what == CRAG || this.what == JUROR ? this.m.c1() * Mth.DEG_TO_RAD : this.m.seed() % 7));
+                    poses.mulPose(Axis.YP.rotation(this.what == CRAG || this.what == JUROR || this.what == THEATRE || this.what == BIER || this.what == RUMOUR ? this.m.c1() * Mth.DEG_TO_RAD : this.m.seed() % 7));
                     if (this.what == HOURGLASS) {
                         // it's turned over, and the sand runs the other way
                         poses.mulPose(Axis.ZP.rotation(Mth.PI * ease(Mth.clamp((t - 12) / 26, 0, 1))));
@@ -259,6 +270,16 @@ final class Things {
                 // it beats
                 float q = (t % 30) / 30;
                 s *= 1 + 0.16f * (float) (Math.exp(-q * 14) + 0.6 * Math.exp(-Math.abs(q - 0.22f) * 20));
+            }
+            if (this.what == LIPS) {
+                // never still
+                poses.scale(1 - 0.06f * Mth.sin(t * 1.3f), 1 + 0.20f * Mth.sin(t * 1.3f) + 0.10f * Mth.sin(t * 2.9f), 1);
+            }
+            if (this.what == MASK && this.how == 5 && this.size > 3) {
+                // the whole of it shakes
+                poses.translate(0, 0.07 * s * Math.abs(Math.sin(t * 0.63)), 0);
+                poses.mulPose(Axis.ZP.rotation(0.07f * Mth.sin(t * 0.47f)));
+                poses.mulPose(Axis.XP.rotation(-0.10f + 0.10f * Mth.sin(t * 0.63f)));
             }
             poses.scale(s, s, s);
             if (this.what == FEATHER) {
@@ -333,7 +354,7 @@ final class Things {
 
         @Override
         void start() {
-            int n = Math.min(120, this.m.c2()), cell = Mth.clamp(this.m.x(), 0, 15);
+            int n = Math.min(120, this.m.c2()), cell = Mth.clamp(this.m.x(), 0, 23);
             float lit = lit(this.a.x, this.a.y + 0.3, this.a.z);
             for (int i = 0; i < n; i++) {
                 Vec3 d = dir().scale(this.size * rnd(0.2, 1));

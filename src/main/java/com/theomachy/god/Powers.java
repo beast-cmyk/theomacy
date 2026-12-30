@@ -9,10 +9,19 @@ public final class Powers {
         PowersEight.KRONOS, PowersEight.ATLAS, PowersEight.PROMETHEUS, PowersEight.HYPERION, PowersEight.OCEANUS,
         PowersNine.HERACLES, PowersNine.FURIES, PowersNine.FATES, PowersNine.PHOBOS, PowersTen.EREBUS, PowersTen.TRITON, PowersTen.MORPHEUS, PowersEleven.CHARON, PowersEleven.STYX, PowersEleven.WINDS, PowersEleven.ASCLEPIUS,
         PowersTwelve.PROTEUS, PowersTwelve.ANANKE, PowersTwelve.GERAS, PowersThirteen.CIRCE, PowersThirteen.ENYO, PowersThirteen.THEMIS,
-        PowersFourteen.MNEMOSYNE, PowersFourteen.EOS, PowersFourteen.PLUTUS, PowersFourteen.KRATOS };
+        PowersFourteen.MNEMOSYNE, PowersFourteen.EOS, PowersFourteen.PLUTUS, PowersFourteen.KRATOS,
+        PowersFifteen.MUSES, PowersFifteen.ARISTAEUS, PowersFifteen.EPIMETHEUS, PowersSixteen.ASTRAEUS, PowersSixteen.KAIROS, PowersSixteen.LIMOS, PowersSixteen.MOMUS,
+        PowersSeventeen.HARMONIA, PowersSeventeen.PHEME, PowersSeventeen.PERSES };
 
     public static Power[] of(God g) {
         return ALL[g.ordinal()];
+    }
+
+    /** The world has been closed: nobody remembers anything. */
+    public static void clear() {
+        PowersFifteen.clear();
+        PowersSixteen.clear();
+        PowersSeventeen.clear();
     }
 
     private Powers() {

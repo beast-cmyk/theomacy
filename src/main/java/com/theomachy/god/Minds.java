@@ -40,8 +40,23 @@ public final class Minds {
     }
 
     private static final Map<UUID, Hold> HELD = new HashMap<>();
+    /** Whatever these do to somebody else, they do to themselves. */
+    private static final Map<UUID, Hold> FOOLS = new HashMap<>();
+
+    static void fool(Cast c, LivingEntity e, int ticks) {
+        long now = c.level.getGameTime();
+        FOOLS.values().removeIf(h -> h.until <= now);
+        FOOLS.put(e.getUUID(), new Hold(null, c.p.getUUID(), null, now + ticks));
+    }
+
+    /** Whether this one is a fool, and if so whose. */
+    public static UUID fooled(LivingEntity e) {
+        Hold h = FOOLS.isEmpty() ? null : FOOLS.get(e.getUUID());
+        return h != null && h.until > e.level().getGameTime() ? h.lord : null;
+    }
 
     public static void clear() {
+        FOOLS.clear();
         HELD.clear();
     }
 

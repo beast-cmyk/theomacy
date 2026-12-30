@@ -203,6 +203,10 @@ public final class Cast {
     }
 
     public void give(LivingEntity e, MobEffect what, int ticks, int level) {
+        if (what == net.minecraft.world.effect.MobEffects.JUMP && level > 100 && !(e instanceof Player)) {
+            // that's how a player is kept from jumping. Anything else would jump as high as the clouds
+            return;
+        }
         e.addEffect(new MobEffectInstance(what, ticks, level, false, false, true), this.p);
     }
 

@@ -97,6 +97,14 @@ public final class Costume extends PlayerItemInHandLayer<AbstractClientPlayer, P
             case MNEMOSYNE -> new Held("shard", 0.62f, 1);
             case PLUTUS -> new Held("goldstaff", 0.92f, 0);
             case KRATOS -> new Held("maul", 0.9f, 1);
+            case MUSES -> new Held("aulos", 0.9f, 1);
+            case ARISTAEUS -> new Held("crookcomb", 0.92f, 0);
+            case ASTRAEUS -> new Held("armillary", 0.92f, 0);
+            case KAIROS -> new Held("razor", 0.85f, 1);
+            case LIMOS -> new Held("bonestaff", 0.95f, 0);
+            case MOMUS -> new Held("marotte", 0.95f, 1);
+            case PHEME -> new Held("salpinx", 0.62f, 1);
+            case PERSES -> new Held("flail", 0.9f, 1);
             default -> null;
         };
     }
@@ -120,6 +128,12 @@ public final class Costume extends PlayerItemInHandLayer<AbstractClientPlayer, P
             case EOS -> new Held("ewer", 0.95f, 4);
             case PLUTUS -> new Held("purse", 0.9f, 4);
             case KRATOS -> new Held("shackles", 0.85f, 4);
+            case MUSES -> new Held("facestick", 0.95f, 4);
+            case ARISTAEUS -> new Held("comb", 0.95f, 4);
+            case EPIMETHEUS -> new Held("smalljar", 0.8f, 4);
+            case KAIROS -> new Held("balance", 0.8f, 4);
+            case LIMOS -> new Held("bowl", 0.95f, 4);
+            case HARMONIA -> new Held("goldlyre", 0.9f, 4);
             case ATHENA, ARES -> new Held("shield", 0.82f, 3);
             case DIONYSUS -> new Held("cup", 0.95f, 4);
             case HECATE -> new Held("witchtorch", 0.75f, 1);

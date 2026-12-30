@@ -44,7 +44,7 @@ public final class Reg {
 
     // --- sounds
     public static final RegistryObject<SoundEvent> ASCEND = sound("ascend"), THUNDER = sound("thunder"), BOOM = sound("boom"), WAVE = sound("wave"), QUAKE = sound("quake"), GATE = sound("gate"), CHAINS = sound("chains"), CHOIR = sound("choir"),
-            LYRE = sound("lyre"), HORN = sound("horn"), HEART = sound("heart"), ROAR = sound("roar"), STEP = sound("step"), CROW = sound("crow"), COINS = sound("coins");
+            LYRE = sound("lyre"), HORN = sound("horn"), HEART = sound("heart"), ROAR = sound("roar"), STEP = sound("step"), CROW = sound("crow"), COINS = sound("coins"), WHISPER = sound("whisper");
 
     // --- creatures
     private static final Map<Beast.Kind, RegistryObject<EntityType<Beast>>> BEASTS = new EnumMap<>(Beast.Kind.class);

@@ -17,7 +17,7 @@ import java.util.Map;
 /** Creatures that have been made small, as they're seen. */
 @Mod.EventBusSubscriber(modid = Theomachy.ID, value = Dist.CLIENT)
 public final class Smalls {
-    private record One(float size, long from, long until, boolean swells) {
+    private record One(float size, long from, long until, boolean swells, boolean thin) {
     }
 
     private static final Map<Integer, One> ALL = new HashMap<>();
@@ -35,7 +35,7 @@ public final class Smalls {
         long now = mc.level.getGameTime();
         ALL.values().removeIf(o -> o.until + 20 < now);
         One was = ALL.get(id);
-        ALL.put(id, new One(size, was != null && was.until > now ? was.from : now, now + ticks, false));
+        ALL.put(id, new One(size, was != null && was.until > now ? was.from : now, now + ticks, false, false));
         Entity e = mc.level.getEntity(id);
         if (e != null) {
             e.refreshDimensions();
@@ -47,8 +47,26 @@ public final class Smalls {
         shrink(id, size, ticks);
         One o = ALL.get(id);
         if (o != null) {
-            ALL.put(id, new One(size, o.from, o.until, true));
+            ALL.put(id, new One(size, o.from, o.until, true, false));
         }
+    }
+
+    /** As tall as ever, but there's nothing left of them. */
+    public static void starve(int id, float wide, int ticks) {
+        Minecraft mc = Minecraft.getInstance();
+        if (mc.level != null) {
+            if (level != mc.level) {
+                level = mc.level;
+                ALL.clear();
+            }
+            long now = mc.level.getGameTime();
+            ALL.put(id, new One(wide, now, now + ticks, false, true));
+        }
+    }
+
+    static boolean thin(Entity e) {
+        One o = ALL.isEmpty() ? null : ALL.get(e.getId());
+        return o != null && o.thin;
     }
 
     /** How big this one looks now, next to how big it is. */
@@ -70,7 +88,7 @@ public final class Smalls {
     public static void body(EntityEvent.Size e) {
         if (e.getEntity() instanceof Mob m && m.level().isClientSide && m.level() == level) {
             One o = ALL.get(m.getId());
-            if (o != null && !o.swells && o.until > m.level().getGameTime()) {
+            if (o != null && !o.swells && !o.thin && o.until > m.level().getGameTime()) {
                 e.setNewSize(e.getNewSize().scale(o.size));
                 e.setNewEyeHeight(e.getNewEyeHeight() * o.size);
             }
@@ -82,7 +100,7 @@ public final class Smalls {
         float k = size(e.getEntity(), e.getPartialTick());
         if (k != 1) {
             e.getPoseStack().pushPose();
-            e.getPoseStack().scale(k, k, k);
+            e.getPoseStack().scale(k, thin(e.getEntity()) ? 1.03f : k, k);
         }
     }
 

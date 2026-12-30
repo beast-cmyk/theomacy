@@ -1,6 +1,6 @@
 # Theomachy: War of the Gods
 
-A mod for Minecraft Java 1.20.1 with Forge. Be any of sixty-one Greek gods, in your own skin and their robes.
+A mod for Minecraft Java 1.20.1 with Forge. Be any of seventy-one Greek gods, in your own skin and their robes.
 
 - **The Olympians and their kin:** Zeus, Poseidon, Hades, Hera, Demeter, Athena, Apollo, Artemis, Ares, Aphrodite, Hephaestus,
   Hermes, Dionysus and Hestia
@@ -9,7 +9,8 @@ A mod for Minecraft Java 1.20.1 with Forge. Be any of sixty-one Greek gods, in y
 - **The Titans:** Kronos, Atlas, Prometheus, Hyperion and Oceanus. They can grow to Titan size.
 - **The nearly forgotten:** Heracles, the Furies, the Fates, Phobos and Deimos, Erebus, Triton, Morpheus, Charon, Styx, the Three Winds
   (Zephyrus, Notus and Eurus) and Asclepius
-- **New in 1.4.0:** Proteus, Ananke, Geras, Circe, Enyo, Themis, Mnemosyne, Eos, Plutus, and Kratos with his sister Bia
+- **The hard to put a face to:** Proteus, Ananke, Geras, Circe, Enyo, Themis, Mnemosyne, Eos, Plutus, and Kratos with his sister Bia
+- **New in 1.5.0:** the Muses, Aristaeus, Epimetheus, Astraeus, Kairos, Limos, Momus, Harmonia, Pheme and Perses. Perses can grow to Titan size too.
 
 ## What you need
 
@@ -30,7 +31,7 @@ monsters, Titans, temples, Olympus and the Underworld. You can change that later
 | G | God menu: change god, go to Olympus or the Underworld, change the kind of world |
 | R, Z, V, B | Your god's first four powers |
 | N | The ultimate |
-| H | Titan size, and back again (Kronos, Atlas, Prometheus, Hyperion and Oceanus only) |
+| H | Titan size, and back again (Kronos, Atlas, Prometheus, Hyperion, Oceanus and Perses only) |
 | Jump twice | Fly, or stop flying |
 
 All keys can be changed in Options > Controls > Theomachy.
@@ -49,6 +50,16 @@ A few powers do more than one thing:
   door), Charon's Lantern (let the souls out) and Triton's Horses of the Sea (get off)
 - And from 1.4.0: Proteus' Somebody Else (do what that creature does, as often as you like for twenty seconds), Plutus' Solid Gold
   (break them open) and Bia's Hand (throw them)
+- And from 1.5.0: Kairos' Perfect Timing (when the ring closes), Pheme's Reports of My Death (sit up) and Perses' Rubble (throw
+  all the rocks)
+- Kairos' Razor's Edge: use it the moment it's ready and each cut is stronger than the last. Miss the moment and it starts again
+- Kairos' Nick of Time: use it just before something hits you, arrows too. If nothing does, nothing happens
+- Kairos' An Opening: your sword counts as well, not only his powers
+- Harmonia's All Together Now: hurt one of them any way you like, and the rest feel seven tenths of it
+- Harmonia's Necklace: when whoever wears it dies, somebody nearby puts it on
+- Momus' Make Fools of Them: they can try to hit you, or anybody. It lands on them instead
+- Epimetheus' Hope: the less health you have, the more it heals you and the harder you hit
+- Aristaeus: his bees go for whoever has honey on them first, and sting them harder
 - Proteus: while he's another shape the camera steps back so that you can see it, and then returns
 - Proteus' Somebody Else: monsters take you for one of their own and leave you alone
 - Circe's animals turn back into who they were after eighteen seconds, or twenty-five from the cauldron, unless they're killed first

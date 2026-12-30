@@ -54,7 +54,16 @@ jobs:
           done
           [ -x "$G" ] || { echo "Could not download Gradle. Wait a while, then Re-run all jobs."; exit 1; }
       - name: Build
-        run: ~/gradle-8.8/bin/gradle build --stacktrace
+        run: |
+          for i in 1 2 3 4 5; do
+            ~/gradle-8.8/bin/gradle build --stacktrace 2>&1 | tee "$RUNNER_TEMP/build.log"
+            [ "${PIPESTATUS[0]}" -eq 0 ] && exit 0
+            # a mistake in the mod won't go away by itself; a download server that's down will
+            grep -q "Compilation failed\|error: " "$RUNNER_TEMP/build.log" && exit 1
+            echo "A download failed (try $i of 5). Waiting 60 seconds."
+            sleep 60
+          done
+          exit 1
       - name: Keep only the mod jar
         run: rm -f build/libs/*-sources.jar
       - uses: actions/upload-artifact@v4

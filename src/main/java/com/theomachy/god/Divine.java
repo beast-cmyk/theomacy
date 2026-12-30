@@ -40,7 +40,7 @@ public final class Divine {
     public int faith;
     public final int[] wait = new int[5];
     // ticks left of each state a power can leave them in
-    public int rage, veil, ward, haste, revive, busy, noFall, mirror, bear, foresight, luck, dipped, deathless, fluid, guise, echo;
+    public int rage, veil, ward, haste, revive, busy, noFall, mirror, bear, foresight, luck, dipped, deathless, fluid, guise, echo, nick, hope;
     /** The last power they used as anybody but Memory, for Memory to use again. */
     public God learned;
     public int knack;
@@ -111,7 +111,9 @@ public final class Divine {
 
     /** How hard their powers hit: more for every believer, up to double. */
     public double strength() {
-        return (1 + Math.min(1.0, this.faith / 400.0)) * (this.rage > 0 ? 1.4 : 1) * (this.giant ? 1.35 : 1);
+        return (1 + Math.min(1.0, this.faith / 400.0)) * (this.rage > 0 ? 1.4 : 1) * (this.giant ? 1.35 : 1)
+                // the worse things look, the more it helps
+                * (this.hope > 0 ? 1.2 + 0.9 * (1 - this.p.getHealth() / this.p.getMaxHealth()) : 1);
     }
 
     public void save() {
@@ -127,7 +129,7 @@ public final class Divine {
             return;
         }
         this.god = g;
-        this.rage = this.veil = this.ward = this.haste = this.busy = this.mirror = this.bear = this.foresight = this.luck = this.dipped = this.deathless = this.fluid = this.guise = this.combo = 0;
+        this.rage = this.veil = this.ward = this.haste = this.busy = this.mirror = this.bear = this.foresight = this.luck = this.dipped = this.deathless = this.fluid = this.guise = this.nick = this.hope = this.combo = 0;
         java.util.Arrays.fill(this.second, null);
         if (this.giant) {
             size(false);
@@ -169,7 +171,7 @@ public final class Divine {
         // somewhere else, or someone else: there's no going back to before that
         java.util.Arrays.fill(this.past, null);
         java.util.Arrays.fill(this.second, null);
-        boolean strong = this.god == God.KRATOS || this.god == God.ENYO || this.god == God.HERACLES || this.god == God.ARES || this.god == God.HEPHAESTUS || this.god == God.ZEUS || this.god != null && this.god.titan(), big = this.giant;
+        boolean strong = this.god == God.PERSES || this.god == God.KRATOS || this.god == God.ENYO || this.god == God.HERACLES || this.god == God.ARES || this.god == God.HEPHAESTUS || this.god == God.ZEUS || this.god != null && this.god.titan(), big = this.giant;
         set(Attributes.MAX_HEALTH, big ? 140 : strong ? 60 : 40, AttributeModifier.Operation.ADDITION);
         set(Attributes.ATTACK_DAMAGE, big ? 34 : strong ? 14 : 9, AttributeModifier.Operation.ADDITION);
         set(Attributes.KNOCKBACK_RESISTANCE, 0.8, AttributeModifier.Operation.ADDITION);
@@ -237,6 +239,8 @@ public final class Divine {
         this.fluid = Math.max(0, this.fluid - 1);
         this.guise = Math.max(0, this.guise - 1);
         this.echo = Math.max(0, this.echo - 1);
+        this.nick = Math.max(0, this.nick - 1);
+        this.hope = Math.max(0, this.hope - 1);
         if (this.giant) {
             walk();
         }
@@ -295,8 +299,8 @@ public final class Divine {
                     this.p.heal(2);
                 }
             }
-            case ENYO, EOS, HADES, HEPHAESTUS, HESTIA, APOLLO, ARES, TYPHON, TARTARUS, HELIOS, PROMETHEUS, HYPERION -> this.p.addEffect(new MobEffectInstance(MobEffects.FIRE_RESISTANCE, 60, 0, true, false, false));
-            case ANANKE, CIRCE, THEMIS, EREBUS, MORPHEUS, CHARON, PHOBOS, FURIES, ARTEMIS, NYX, HECATE, THANATOS, OURANOS, HYPNOS, SELENE, PERSEPHONE, NEMESIS, ERIS -> this.p.addEffect(new MobEffectInstance(MobEffects.NIGHT_VISION, 320, 0, true, false, false));
+            case PERSES, ENYO, EOS, HADES, HEPHAESTUS, HESTIA, APOLLO, ARES, TYPHON, TARTARUS, HELIOS, PROMETHEUS, HYPERION -> this.p.addEffect(new MobEffectInstance(MobEffects.FIRE_RESISTANCE, 60, 0, true, false, false));
+            case ASTRAEUS, EPIMETHEUS, ANANKE, CIRCE, THEMIS, EREBUS, MORPHEUS, CHARON, PHOBOS, FURIES, ARTEMIS, NYX, HECATE, THANATOS, OURANOS, HYPNOS, SELENE, PERSEPHONE, NEMESIS, ERIS -> this.p.addEffect(new MobEffectInstance(MobEffects.NIGHT_VISION, 320, 0, true, false, false));
             case GAIA -> {
                 if (this.p.onGround()) {
                     this.p.heal(1.5f);
@@ -305,10 +309,10 @@ public final class Divine {
             case PLUTUS, TYCHE -> this.p.addEffect(new MobEffectInstance(MobEffects.LUCK, 60, 1, true, false, false));
             // whoever has lasted this long lasts
             case GERAS -> this.p.addEffect(new MobEffectInstance(MobEffects.DAMAGE_RESISTANCE, 60, 0, true, false, false));
-            case PAN -> this.p.addEffect(new MobEffectInstance(MobEffects.JUMP, 60, 1, true, false, false));
-            case MNEMOSYNE, ASCLEPIUS, EROS, IRIS -> this.p.addEffect(new MobEffectInstance(MobEffects.REGENERATION, 60, 0, true, false, false));
+            case MOMUS, PAN -> this.p.addEffect(new MobEffectInstance(MobEffects.JUMP, 60, 1, true, false, false));
+            case MUSES, ARISTAEUS, HARMONIA, MNEMOSYNE, ASCLEPIUS, EROS, IRIS -> this.p.addEffect(new MobEffectInstance(MobEffects.REGENERATION, 60, 0, true, false, false));
             case BOREAS -> this.p.setTicksFrozen(0);
-            case WINDS, AEOLUS, NIKE -> this.p.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SPEED, 60, 1, true, false, false));
+            case KAIROS, WINDS, AEOLUS, NIKE -> this.p.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SPEED, 60, 1, true, false, false));
             default -> {
             }
         }

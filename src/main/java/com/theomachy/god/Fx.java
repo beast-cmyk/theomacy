@@ -155,7 +155,86 @@ public enum Fx {
     /** x panes of glass standing in a ring round a, or going about with entity c2, with something that happened once in each: size radius */
     MIRRORS,
     /** the ground cut clean through from a to b, and light coming up out of it: size how wide */
-    CLEFT;
+    CLEFT,
+    /** a cloud of small wings that goes from a to entity x and stays with it, or from a to b if x is 0; second colour 0 bees 1 locusts: size how widely */
+    SWARM,
+    /** x women made of light standing in a ring round a, or going about with entity c2: size radius */
+    CHORUS,
+    /** honey, or something like it, poured from b.y above a and lying there: size radius */
+    HONEY,
+    /** x dogs running round a, size away at first and b.x away after b.y ticks */
+    DOGS,
+    /** the queen of the bees over a, who stings what's at b at tick x: size scale */
+    QUEEN,
+    /** something that was in the jar, on its way from a to entity x, or b if that's 0: size scale */
+    EVIL,
+    /** the jar itself at a, whose lid comes off at tick x, and goes back on at tick second colour: size how high */
+    JAR,
+    /** a small light that keeps entity x company */
+    HOPE,
+    /** a creature drawn in stars, second colour which (see Moves). The archer stands at a, facing along b; the bull runs from a to b; the scorpion stands at a, facing along b; the bear goes about with entity x; the dragon flies round a, b.x away and b.y up: size scale */
+    STARBEAST,
+    /** a ring that closes on entity x, and is there at tick second colour: size how far off it begins */
+    TIMING,
+    /** one cut, as thin as anything, through everything about a: size how far it reaches, b which way it's drawn */
+    CUT,
+    /** entity x is only this much as wide as it was */
+    THIN,
+    /** everything in front of entity x being breathed in: size how far */
+    INHALE,
+    /** ribs that come up out of the ground round a and close at tick x: size how high */
+    RIBS,
+    /** somebody laughing out loud, in letters, from a to b: size scale */
+    WORD,
+    /** a house on wheels, from a along b: size scale */
+    CART,
+    /** the shape the ground takes when it hums, round a, x how high the note is: size radius. See hum */
+    PATTERN,
+    /** seven worlds going round over a, that come into line at tick x: size how far out */
+    SPHERES,
+    /** two serpents winding up round a, that tighten at tick x: size radius */
+    TWINE,
+    /** a necklace that somebody shouldn't have put on: entity x */
+    COLLAR,
+    /** a ring of force running back in over the ground to a: size radius */
+    CLOSING,
+    /** an iron ball on a chain that entity x swings about: see ball. Size scale */
+    BALL,
+    /** x slabs standing in a row from a, b from each to the next, that go over one after another, second colour ticks between them: size how high the first is */
+    DOMINO,
+    /** x rocks going round entity c2: size how far out. 0 of them: they've been thrown */
+    RUBBLE,
+    /** entity x has been made a fool of, and has the hat to show for it */
+    FOOL,
+    /** a floor of light round a, whose tiles change places every x ticks: size radius */
+    FLOOR;
+
+    /** How much taller each slab in a row is than the first, and how many steps along it stands. */
+    public static double tall(int i) {
+        return 1 + 0.22 * i;
+    }
+
+    public static double stride(double i) {
+        return i + 0.10 * i * i;
+    }
+
+    /** Where the ball is after so many ticks of its life, from whoever swings it. */
+    public static Vec3 ball(double t, double life, double size) {
+        double k = Math.min(1, t / life), r = (2.4 + 8.6 * k) * size, a = t * 0.16 + t * t * 0.0011;
+        return new Vec3(Math.cos(a) * r, 0.9 * size + 0.25 * Math.sin(t * 0.3) * size, Math.sin(a) * r);
+    }
+
+    /** How hard the ground shakes at this place when it hums: 0 along the lines where the sand gathers. x and z are how far from the middle, as a part of the whole. */
+    public static double hum(double x, double z, int note) {
+        double r = Math.sqrt(x * x + z * z), a = Math.atan2(z, x);
+        return Math.sin(r * Math.PI * (note * 0.5 + 0.5)) * Math.cos(a * note) * 1.15 + 0.35 * Math.cos(r * Math.PI * note);
+    }
+
+    /** Where the head of the dragon is after so many ticks, from the middle of what it flies round. */
+    public static Vec3 dragon(double t, double far, double high) {
+        double a = t * 0.047;
+        return new Vec3(Math.cos(a) * far, high + 2.6 * Math.sin(t * 0.06), Math.sin(a) * far);
+    }
 
     /** How fast the blades of darkness go round, in a tick. */
     public static final double SPIN = 0.055;

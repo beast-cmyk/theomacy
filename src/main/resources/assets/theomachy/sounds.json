@@ -133,5 +133,14 @@
     "stream": false
    }
   ]
+ },
+ "whisper": {
+  "sounds": [
+   {
+    "name": "theomachy:whisper",
+    "attenuation_distance": 24,
+    "stream": false
+   }
+  ]
  }
 }

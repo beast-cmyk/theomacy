@@ -132,6 +132,7 @@ public final class Events {
         Minds.clear();
         com.theomachy.god.Small.clear();
         com.theomachy.god.Fallen.clear();
+        com.theomachy.god.Powers.clear();
         Ruin.clear();
         Fates.clear();
         Divine.clear();
@@ -156,6 +157,11 @@ public final class Events {
                 com.theomachy.god.PowersEleven.forsworn(by, oath);
                 return;
             }
+        }
+        if (!e.getEntity().level().isClientSide && e.getSource().getEntity() instanceof Mob by && by != e.getEntity() && Minds.fooled(by) != null) {
+            e.setCanceled(true);
+            com.theomachy.god.PowersSixteen.backfire(by, Minds.fooled(by), e.getAmount());
+            return;
         }
         if (!e.getEntity().level().isClientSide && e.getSource().getEntity() instanceof Mob by && Minds.spares(by, e.getEntity())) {
             e.setCanceled(true);
@@ -182,6 +188,10 @@ public final class Events {
                     Fx.SPRAY.at(p.serverLevel(), p.position().add(0, 1.1, 0), new Vec3(0, 0.16, 0), 0.4, 26, 0xB8FFE8, 14, 2);
                     p.level().playSound(null, p.blockPosition(), SoundEvents.PLAYER_SPLASH, SoundSource.PLAYERS, 1.2f, 1.4f);
                 }
+            } else if (d.god() != null && d.nick > 0) {
+                // there was a moment to get out of the way, and that's all he needs
+                e.setCanceled(true);
+                com.theomachy.god.PowersSixteen.nick(p, e.getSource().getEntity());
             } else if (d.god() != null && d.bear > 0) {
                 // he bears it, and remembers
                 d.borne += e.getAmount();
@@ -232,6 +242,8 @@ public final class Events {
         if (com.theomachy.god.Small.is(e.getEntity())) {
             e.setAmount(e.getAmount() * 3);
         }
+        e.setAmount(e.getAmount() * com.theomachy.god.PowersSixteen.exposed(e.getEntity(), e.getSource().getEntity()));
+        com.theomachy.god.PowersSeventeen.share(e.getEntity(), e.getSource().getEntity(), e.getAmount());
         if (e.getEntity() instanceof ServerPlayer p && Divine.of(p).god() != null) {
             Divine d = Divine.of(p);
             // it takes a lot to hurt a god

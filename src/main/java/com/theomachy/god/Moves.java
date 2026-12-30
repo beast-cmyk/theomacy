@@ -16,7 +16,9 @@ import java.util.function.Consumer;
 public final class Moves {
     // the giant things that can be shown (Fx.PROP): the number, and how it moves in hundreds
     static final int THUNDERBOLT = 0, TRIDENT = 1, BIDENT = 2, SPEAR = 3, HAMMER = 4, SWORD = 5, ARROW = 6, HAND = 7, EYE = 8, SCYTHE = 9, SHIELD = 10, BOULDER = 11, MOON = 12, THYRSUS = 13, FEATHER = 14, GATE = 15, HOURGLASS = 16, REAPER = 17, SUNSPEAR = 18, POMEGRANATE = 19, APPLE = 20, HEART = 21, TROPHY = 22,
-            WHEEL = 23, ICICLE = 24, CRESCENT = 25, COIN = 26, DIE = 27, GLOBE = 28, HARPE = 29, FOOT = 30, FIST = 31, TORCH = 32, CLUB = 33, OAR = 34, LANTERN = 35, STAFF = 36, CONCH = 37, CANE = 38, FLASK = 39, CHEST = 40, SHARD = 41, NAIL = 42, CRAG = 43, BOBBIN = 44, STONE = 45;
+            WHEEL = 23, ICICLE = 24, CRESCENT = 25, COIN = 26, DIE = 27, GLOBE = 28, HARPE = 29, FOOT = 30, FIST = 31, TORCH = 32, CLUB = 33, OAR = 34, LANTERN = 35, STAFF = 36, CONCH = 37, CANE = 38, FLASK = 39, CHEST = 40, SHARD = 41, NAIL = 42, CRAG = 43, BOBBIN = 44, STONE = 45, COMEDY = 46, TRAGEDY = 47, THEATRE = 48, HIVE = 49, MASK = 50, LIPS = 51, BIER = 52, TRUMPET = 53, RUMOUR = 54, CARTHOUSE = 55, IRONBALL = 56;
+    // those drawn in stars (Fx.STARBEAST)
+    static final int ARCHER = 0, BULL = 1, SCORPION = 2, BEAR = 3, DRAGON = 4;
     // the shapes someone can go about in (Fx.FORM), and the first two are also what can be set on somebody (Fx.PACK); from KIND on it's a kind of creature, by its number
     static final int LION = 0, BOAR = 1, SNAKE = 2, WATER = 3, TREE = 4, BLAZE = 5;
     public static final int KIND = 100;

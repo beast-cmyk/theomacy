@@ -17,7 +17,7 @@ import java.util.List;
 
 /** Where you choose who to be. Every god can be looked at, in their own robes, before you become them. */
 public class GodScreen extends Screen {
-    private static final int CELL = 14, ACROSS = 13, DOWN = 5, WIDE = CELL * ACROSS, ROW = 19;
+    private static final int CELL = 13, ACROSS = 14, DOWN = 6, WIDE = CELL * ACROSS, ROW = 18;
     private God look;
     private Button become;
     private int left, top, side;
